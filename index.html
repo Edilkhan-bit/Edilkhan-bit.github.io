@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Крипто-калькуляторы — честно, с комиссиями</title>
+<meta name="description" content="Калькулятор grid-бота с учётом комиссий, цены ликвидации, DCA-усреднения и фандинга. Бесплатно, на русском.">
+<style>
+:root{--bg:#0d1117;--card:#161b22;--acc:#2ea043;--txt:#e6edf3;--mut:#8b949e;--bad:#f85149}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+.sub{color:var(--mut);font-size:14px;margin-bottom:16px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button{flex:1;background:var(--card);color:var(--txt);border:1px solid #30363d;border-radius:8px;padding:10px 6px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.tab{display:none;background:var(--card);border:1px solid #30363d;border-radius:12px;padding:16px}
+.tab.on{display:block}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;background:var(--bg);border:1px solid #30363d;color:var(--txt);border-radius:8px;padding:10px;font-size:16px}
+.calc{width:100%;margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px;font-size:16px;cursor:pointer}
+.res{margin-top:14px;font-size:15px;line-height:1.7;white-space:pre-line}
+.warn{color:var(--bad)}.ok{color:var(--acc)}
+.ref{margin-top:18px;background:var(--card);border:1px solid #30363d;border-radius:12px;padding:14px;font-size:14px}
+.ref a{color:var(--acc)}
+footer{color:var(--mut);font-size:12px;margin:18px 0;text-align:center}
+</style>
+</head>
+<body>
+<h1>Крипто-калькуляторы</h1>
+<p class="sub">Считаем честно: с комиссиями биржи, без розовых очков.</p>
+<div class="tabs">
+<button class="on" onclick="tab(0,this)">Grid-бот</button>
+<button onclick="tab(1,this)">Ликвидация</button>
+<button onclick="tab(2,this)">DCA</button>
+<button onclick="tab(3,this)">Фандинг</button>
+</div>
+
+<div class="tab on" id="t0">
+<label>Капитал, USDT</label><input id="g_cap" type="number" value="500">
+<label>Нижняя цена диапазона</label><input id="g_lo" type="number" value="90000">
+<label>Верхняя цена диапазона</label><input id="g_hi" type="number" value="110000">
+<label>Количество сеток</label><input id="g_n" type="number" value="20">
+<label>Комиссия биржи за сделку, %</label><input id="g_fee" type="number" value="0.1" step="0.01">
+<button class="calc" onclick="grid()">Рассчитать</button>
+<div class="res" id="g_res"></div>
+</div>
+
+<div class="tab" id="t1">
+<label>Цена входа</label><input id="l_p" type="number" value="100000">
+<label>Плечо</label><input id="l_lev" type="number" value="10">
+<label>Направление</label><select id="l_dir"><option value="1">Long</option><option value="-1">Short</option></select>
+<label>Поддерживающая маржа, % (обычно 0.4–0.5)</label><input id="l_mmr" type="number" value="0.5" step="0.1">
+<button class="calc" onclick="liq()">Рассчитать</button>
+<div class="res" id="l_res"></div>
+</div>
+
+<div class="tab" id="t2">
+<label>Сумма одной покупки, $</label><input id="d_amt" type="number" value="100">
+<label>Цены покупок через запятую</label><input id="d_prices" type="text" value="100000, 92000, 85000">
+<label>Текущая цена</label><input id="d_cur" type="number" value="95000">
+<button class="calc" onclick="dca()">Рассчитать</button>
+<div class="res" id="d_res"></div>
+</div>
+
+<div class="tab" id="t3">
+<label>Размер позиции, $</label><input id="f_pos" type="number" value="1000">
+<label>Ставка фандинга за 8 часов, %</label><input id="f_rate" type="number" value="0.01" step="0.001">
+<label>Сколько дней держишь позицию</label><input id="f_days" type="number" value="30">
+<button class="calc" onclick="fund()">Рассчитать</button>
+<div class="res" id="f_res"></div>
+</div>
+
+<!-- ЗАМЕНИ href="#" на свои реферальные ссылки, когда одобрят заявку в партнёрке биржи -->
+<div class="ref">💡 Комиссия решает: чем она ниже, тем больше сеток grid-бота в плюсе.
+<br><a href="#" target="_blank">Биржа 1 — регистрация</a> · <a href="#" target="_blank">Биржа 2 — регистрация</a>
+</div>
+<footer>Расчёты приблизительные и не являются инвестиционной рекомендацией.</footer>
+
+<script>
+function tab(i,btn){
+ document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i===j));
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
+ btn.classList.add('on');
+}
+function v(id){return parseFloat(document.getElementById(id).value)}
+function out(id,txt){document.getElementById(id).innerHTML=txt}
+function grid(){
+ const cap=v('g_cap'),lo=v('g_lo'),hi=v('g_hi'),n=Math.floor(v('g_n')),f=v('g_fee')/100;
+ if(!(cap>0&&lo>0&&hi>lo&&n>=2&&f>=0))return out('g_res','<span class="warn">Проверь ввод: верхняя цена выше нижней, сеток ≥ 2.</span>');
+ const step=(hi-lo)/n,inv=cap/n;
+ let minPct=1e9,maxPct=-1e9;
+ for(let i=0;i<n;i++){
+  const p=lo+i*step,pct=step/p-f*(1+(p+step)/p);
+  minPct=Math.min(minPct,pct);maxPct=Math.max(maxPct,pct);
+ }
+ let s=`Шаг сетки: $${step.toFixed(2)} (${(step/lo*100).toFixed(3)}% у нижней границы)
+Инвестиция на сетку: $${inv.toFixed(2)}
+Прибыль за цикл: от ${(minPct*100).toFixed(3)}% до ${(maxPct*100).toFixed(3)}%
+В деньгах: $${(inv*minPct).toFixed(3)}–$${(inv*maxPct).toFixed(3)} за цикл
+Минимальный шаг, чтобы не работать на биржу: > ${(2*f*100).toFixed(3)}%`;
+ s+=minPct<=0?'\n<span class="warn">⚠️ Часть сеток убыточна после комиссий. Уменьши число сеток или снизь комиссию.</span>':'\n<span class="ok">✓ Все сетки в плюсе после комиссий. Но число циклов зависит от рынка и не гарантировано.</span>';
+ out('g_res',s);
+}
+function liq(){
+ const p=v('l_p'),lev=v('l_lev'),dir=v('l_dir'),mmr=v('l_mmr')/100;
+ if(!(p>0&&lev>=1&&mmr>=0))return out('l_res','<span class="warn">Проверь ввод.</span>');
+ const lp=dir>0?p*(1-1/lev+mmr):p*(1+1/lev-mmr);
+ let s=`Цена ликвидации ≈ ${lp.toFixed(2)}
+Движение против тебя до ликвидации: ${(Math.abs(lp-p)/p*100).toFixed(2)}%`;
+ s+=lev>10?'\n<span class="warn">⚠️ Плечо выше 10x: одно дневное движение может ликвидировать позицию.</span>':'';
+ s+='\nПриближённо, без комиссий и фандинга. Точное значение — в интерфейсе биржи.';
+ out('l_res',s);
+}
+function dca(){
+ const amt=v('d_amt'),cur=v('d_cur');
+ const ps=document.getElementById('d_prices').value.split(',').map(x=>parseFloat(x.trim())).filter(x=>x>0);
+ if(!(amt>0&&cur>0&&ps.length))return out('d_res','<span class="warn">Проверь ввод.</span>');
+ const coins=ps.reduce((s,p)=>s+amt/p,0),inv=amt*ps.length,avg=inv/coins,val=coins*cur,pnl=val-inv;
+ out('d_res',`Покупок: ${ps.length} · Вложено: $${inv.toFixed(2)}
+Средняя цена входа: ${avg.toFixed(2)}
+Куплено монет: ${coins.toFixed(6)}
+Стоимость сейчас: $${val.toFixed(2)}
+PnL: <span class="${pnl>=0?'ok':'warn'}">${pnl>=0?'+':''}$${pnl.toFixed(2)} (${(pnl/inv*100).toFixed(2)}%)</span>
+Безубыток при цене: ${avg.toFixed(2)}`);
+}
+function fund(){
+ const pos=v('f_pos'),r=v('f_rate')/100,days=v('f_days');
+ if(!(pos>0&&days>0))return out('f_res','<span class="warn">Проверь ввод.</span>');
+ const n=Math.round(days*3),total=pos*r*n;
+ out('f_res',`Выплат фандинга: ${n}
+Итого: ${total>=0?'заплатишь':'получишь'} $${Math.abs(total).toFixed(2)} (${(Math.abs(total)/pos*100).toFixed(3)}% позиции)
+Положительная ставка — платят лонги, отрицательная — шорты.`);
+}
+</script>
+</body>
+  </html>
