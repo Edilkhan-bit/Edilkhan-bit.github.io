@@ -2,136 +2,1132 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Крипто-калькуляторы — честно, с комиссиями</title>
-<meta name="description" content="Калькулятор grid-бота с учётом комиссий, цены ликвидации, DCA-усреднения и фандинга. Бесплатно, на русском.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Крипто-калькуляторы — grid-бот с комиссиями, ликвидация, DCA, фандинг</title>
+<meta name="description" content="Честные крипто-калькуляторы на русском: grid-бот с учётом комиссий биржи, цена ликвидации, DCA-усреднение и фандинг. Живые графики, бесплатно.">
+<meta name="theme-color" content="#05070c">
+<meta property="og:title" content="Крипто-калькуляторы — честно, с комиссиями">
+<meta property="og:description" content="Grid-бот, ликвидация, DCA и фандинг. С комиссиями, а не без них.">
+<meta property="og:type" content="website">
 <style>
-:root{--bg:#0d1117;--card:#161b22;--acc:#2ea043;--txt:#e6edf3;--mut:#8b949e;--bad:#f85149}
+:root{
+  --ink:#05070c; --ink2:#0a0f1a; --ink3:#101827; --raise:#152033;
+  --line:#1e2c44; --line2:#2b3d5c;
+  --txt:#e9effc; --mut:#8ea3c8; --dim:#5f739a;
+  --green:#00e6a0; --cyan:#22d3ee; --violet:#a78bfa; --blue:#3b82f6;
+  --amber:#ffb020; --red:#ff4d6d; --magenta:#ff5cc8;
+  --nav:64px;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--txt);font-family:system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:8px 0 2px}
-.sub{color:var(--mut);font-size:14px;margin-bottom:16px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.tabs button{flex:1;background:var(--card);color:var(--txt);border:1px solid #30363d;border-radius:8px;padding:10px 6px;font-size:14px;cursor:pointer}
-.tabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.tab{display:none;background:var(--card);border:1px solid #30363d;border-radius:12px;padding:16px}
-.tab.on{display:block}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,select{width:100%;background:var(--bg);border:1px solid #30363d;color:var(--txt);border-radius:8px;padding:10px;font-size:16px}
-.calc{width:100%;margin-top:14px;background:var(--acc);color:#fff;border:0;border-radius:8px;padding:12px;font-size:16px;cursor:pointer}
-.res{margin-top:14px;font-size:15px;line-height:1.7;white-space:pre-line}
-.warn{color:var(--bad)}.ok{color:var(--acc)}
-.ref{margin-top:18px;background:var(--card);border:1px solid #30363d;border-radius:12px;padding:14px;font-size:14px}
-.ref a{color:var(--acc)}
-footer{color:var(--mut);font-size:12px;margin:18px 0;text-align:center}
+html{scroll-behavior:smooth}
+body{
+  background:var(--ink);color:var(--txt);font-family:var(--sans);
+  line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--green);color:#04120c}
+*::-webkit-scrollbar{width:11px;height:11px}
+*::-webkit-scrollbar-track{background:var(--ink2);border-left:1px solid var(--line)}
+*::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--green),var(--cyan));
+  border:2px solid var(--ink2);border-radius:99px;
+}
+*::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--violet))}
+*{scrollbar-color:var(--green) var(--ink2);scrollbar-width:thin}
+
+/* ---------- фон ---------- */
+.bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.aurora{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42;mix-blend-mode:screen}
+.a1{width:52vw;height:52vw;left:-12vw;top:-14vw;background:radial-gradient(circle,var(--green),transparent 66%);animation:drift1 26s ease-in-out infinite}
+.a2{width:46vw;height:46vw;right:-10vw;top:6vh;background:radial-gradient(circle,var(--violet),transparent 66%);animation:drift2 32s ease-in-out infinite}
+.a3{width:40vw;height:40vw;left:24vw;top:52vh;background:radial-gradient(circle,var(--blue),transparent 68%);animation:drift3 38s ease-in-out infinite}
+.a4{width:30vw;height:30vw;right:14vw;bottom:-8vh;background:radial-gradient(circle,var(--magenta),transparent 70%);opacity:.24;animation:drift1 44s ease-in-out infinite reverse}
+@keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(9vw,7vh) scale(1.18)}}
+@keyframes drift2{0%,100%{transform:translate(0,0) scale(1.1)}50%{transform:translate(-8vw,10vh) scale(.9)}}
+@keyframes drift3{0%,100%{transform:translate(0,0)}50%{transform:translate(6vw,-9vh)}}
+.mesh{position:absolute;inset:0;
+  background:
+   radial-gradient(1100px 620px at 12% -8%,rgba(0,230,160,.14),transparent 62%),
+   radial-gradient(900px 560px at 92% 12%,rgba(167,139,250,.14),transparent 60%),
+   radial-gradient(800px 700px at 50% 108%,rgba(34,211,238,.10),transparent 62%);}
+.gridlines{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(rgba(43,61,92,.20) 1px,transparent 1px),linear-gradient(90deg,rgba(43,61,92,.20) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 78%);
+  -webkit-mask-image:radial-gradient(circle at 50% 30%,#000 20%,transparent 78%);}
+.grain{position:absolute;inset:0;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ---------- навигация ---------- */
+.nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:60;
+  display:flex;align-items:center;gap:14px;padding:0 clamp(12px,3vw,26px);
+  background:rgba(5,7,12,.72);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--line);transition:box-shadow .3s,border-color .3s}
+.nav.stuck{box-shadow:0 12px 40px -18px rgba(0,230,160,.5);border-color:var(--line2)}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:-.4px;font-size:15px;white-space:nowrap}
+.mark{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none;
+  background:linear-gradient(135deg,var(--green),var(--cyan) 55%,var(--violet));
+  box-shadow:0 0 20px -4px rgba(0,230,160,.75)}
+.mark svg{width:16px;height:16px}
+.brand small{display:block;font-size:9.5px;color:var(--dim);font-weight:600;letter-spacing:1.4px}
+.navlinks{display:flex;gap:2px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{color:var(--mut);text-decoration:none;font-size:13px;font-weight:600;padding:8px 11px;border-radius:9px;white-space:nowrap;transition:.2s;border:1px solid transparent}
+.navlinks a:hover{color:var(--txt);background:var(--ink3)}
+.navlinks a.active{color:var(--green);background:rgba(0,230,160,.10);border-color:rgba(0,230,160,.32)}
+.navcta{flex:none;background:linear-gradient(135deg,var(--green),var(--cyan));color:#03130d;font-weight:800;
+  font-size:12.5px;padding:9px 15px;border-radius:10px;text-decoration:none;white-space:nowrap;
+  box-shadow:0 6px 22px -8px rgba(0,230,160,.9);transition:.2s}
+.navcta:hover{transform:translateY(-1px);box-shadow:0 10px 28px -8px rgba(0,230,160,1)}
+@media(max-width:900px){.navcta{display:none}.brand small{display:none}}
+
+/* ---------- тикер ---------- */
+.ticker{position:fixed;top:var(--nav);left:0;right:0;height:30px;z-index:55;overflow:hidden;
+  background:rgba(10,15,26,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  display:flex;align-items:center}
+.ticker .tag{flex:none;font-size:9px;font-weight:800;letter-spacing:1.2px;color:var(--amber);
+  padding:0 10px;height:100%;display:flex;align-items:center;background:rgba(255,176,32,.10);
+  border-right:1px solid var(--line);z-index:2}
+.tickwrap{display:flex;white-space:nowrap;animation:tick 46s linear infinite}
+.ticker:hover .tickwrap{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.tk{display:inline-flex;align-items:center;gap:7px;padding:0 18px;font-family:var(--mono);font-size:11.5px}
+.tk b{color:var(--mut);font-weight:700}
+.tk .up{color:var(--green)}.tk .dn{color:var(--red)}
+
+/* ---------- каркас ---------- */
+main{position:relative;z-index:10;padding-top:calc(var(--nav) + 30px)}
+.wrap{max-width:1220px;margin:0 auto;padding:0 clamp(14px,3.4vw,26px)}
+section{scroll-margin-top:calc(var(--nav) + 42px)}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(38px,7vw,76px) 0 clamp(28px,4vw,44px);position:relative}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.6px;
+  color:var(--cyan);background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.3);
+  padding:6px 13px;border-radius:99px;margin-bottom:20px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-size:clamp(31px,6.4vw,60px);line-height:1.03;letter-spacing:-2px;font-weight:850;max-width:15ch}
+h1 em{font-style:normal;background:linear-gradient(100deg,var(--green),var(--cyan) 42%,var(--violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:var(--mut);font-size:clamp(14.5px,2vw,17.5px);max-width:60ch;margin-top:18px}
+.lede b{color:var(--txt)}
+.herostats{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.hs{background:linear-gradient(160deg,var(--ink3),var(--ink2));border:1px solid var(--line);
+  border-radius:13px;padding:12px 16px;min-width:132px}
+.hs .v{font-family:var(--mono);font-size:19px;font-weight:700;color:var(--green)}
+.hs:nth-child(2) .v{color:var(--cyan)}.hs:nth-child(3) .v{color:var(--violet)}.hs:nth-child(4) .v{color:var(--amber)}
+.hs .k{font-size:10.5px;color:var(--dim);letter-spacing:.5px;margin-top:2px}
+.stg{opacity:0;transform:translateY(20px);animation:rise .8s cubic-bezier(.2,.8,.25,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+
+/* ---------- заголовки секций ---------- */
+.shead{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.snum{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink);padding:4px 9px;border-radius:7px;letter-spacing:1px}
+h2{font-size:clamp(21px,3.4vw,31px);letter-spacing:-.9px;font-weight:800;line-height:1.1}
+.sdesc{color:var(--mut);font-size:13.5px;max-width:66ch;margin-top:6px}
+
+/* ---------- рабочая область ---------- */
+.lab{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start;padding-bottom:clamp(34px,5vw,58px)}
+@media(max-width:960px){.lab{grid-template-columns:1fr}}
+.panel{background:linear-gradient(168deg,var(--ink3),var(--ink2) 70%);border:1px solid var(--line);
+  border-radius:17px;padding:16px;position:sticky;top:calc(var(--nav) + 42px)}
+@media(max-width:960px){.panel{position:static}}
+.ptitle{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:10.5px;font-weight:800;letter-spacing:1.5px;color:var(--dim);
+  padding-bottom:11px;margin-bottom:13px;border-bottom:1px solid var(--line)}
+.live{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:9.5px}
+.f{margin-bottom:14px}
+.f>label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:6px}
+.f>label .val{font-family:var(--mono);color:var(--txt);font-size:12.5px;font-weight:700}
+input[type=number],input[type=text],input[type=search],select{
+  width:100%;background:var(--ink);border:1px solid var(--line2);color:var(--txt);
+  border-radius:10px;padding:9px 11px;font-size:14px;font-family:var(--mono);outline:none;transition:.18s}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,230,160,.14)}
+select{font-family:var(--sans);font-size:13px;cursor:pointer;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='%238ea3c8'%3E%3Cpath d='M6 8 0 0h12z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+input[type=range]{width:100%;appearance:none;-webkit-appearance:none;background:transparent;height:22px;cursor:pointer;margin-top:2px}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:99px;
+  background:linear-gradient(90deg,var(--green),var(--cyan),var(--violet))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--txt);border:3px solid var(--ink);margin-top:-6px;
+  box-shadow:0 0 0 1px var(--green),0 0 14px -2px var(--green);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.22)}
+input[type=range]::-moz-range-track{height:5px;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--cyan),var(--violet))}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--txt);border:3px solid var(--ink);box-shadow:0 0 0 1px var(--green)}
+.seg{display:flex;gap:4px;background:var(--ink);border:1px solid var(--line2);border-radius:11px;padding:3px}
+.seg button{flex:1;background:transparent;border:0;color:var(--mut);font-family:var(--sans);font-size:12.5px;
+  font-weight:700;padding:8px 6px;border-radius:8px;cursor:pointer;transition:.18s}
+.seg button:hover{color:var(--txt)}
+.seg button.on{background:linear-gradient(135deg,var(--green),var(--cyan));color:#03130d;box-shadow:0 4px 14px -6px var(--green)}
+.seg.v button.on{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;box-shadow:0 4px 14px -6px var(--violet)}
+.seg.d button.on{background:linear-gradient(135deg,var(--red),var(--amber));color:#1a0508;box-shadow:0 4px 14px -6px var(--red)}
+.step{display:flex;gap:6px;align-items:center}
+.step button{width:36px;height:36px;flex:none;border-radius:10px;border:1px solid var(--line2);
+  background:var(--ink);color:var(--cyan);font-size:17px;font-weight:700;cursor:pointer;transition:.15s;line-height:1}
+.step button:hover{background:var(--raise);border-color:var(--cyan);transform:translateY(-1px)}
+.step button:active{transform:scale(.93)}
+.step input{text-align:center}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.btn{border:1px solid var(--line2);background:var(--ink);color:var(--mut);font-family:var(--sans);
+  font-size:12px;font-weight:700;padding:9px 8px;border-radius:10px;cursor:pointer;transition:.18s;
+  display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{color:var(--txt);border-color:var(--cyan);background:var(--raise);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.pri{grid-column:1/-1;background:linear-gradient(135deg,var(--green),var(--cyan));color:#03130d;border-color:transparent;
+  box-shadow:0 6px 20px -9px var(--green)}
+.btn.pri:hover{color:#03130d;box-shadow:0 10px 26px -9px var(--green)}
+
+/* ---------- результаты ---------- */
+.out{display:flex;flex-direction:column;gap:14px;min-width:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+.kpi{background:linear-gradient(165deg,var(--ink3),var(--ink2));border:1px solid var(--line);
+  border-radius:14px;padding:13px 14px;position:relative;overflow:hidden;transition:.25s}
+.kpi:hover{border-color:var(--line2);transform:translateY(-2px)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--green)}
+.kpi.c::before{background:var(--cyan)}.kpi.v::before{background:var(--violet)}
+.kpi.a::before{background:var(--amber)}.kpi.r::before{background:var(--red)}.kpi.m::before{background:var(--magenta)}
+.kpi .k{font-size:10.5px;color:var(--dim);letter-spacing:.4px;font-weight:600}
+.kpi .v{font-family:var(--mono);font-size:clamp(17px,2.4vw,23px);font-weight:700;margin-top:5px;letter-spacing:-.5px;word-break:break-word}
+.kpi .s{font-size:11px;color:var(--mut);margin-top:3px;font-family:var(--mono)}
+.g{color:var(--green)}.c{color:var(--cyan)}.v{color:var(--violet)}.a{color:var(--amber)}.r{color:var(--red)}.m{color:var(--magenta)}
+.note{border-radius:13px;padding:12px 14px;font-size:13px;display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.note b{font-weight:800}
+.note.ok{background:rgba(0,230,160,.07);border:1px solid rgba(0,230,160,.3);color:#a9f5da}
+.note.warn{background:rgba(255,176,32,.07);border:1px solid rgba(255,176,32,.32);color:#ffdc9e}
+.note.bad{background:rgba(255,77,109,.07);border:1px solid rgba(255,77,109,.34);color:#ffb3c1}
+.note .ic{flex:none;font-size:15px;line-height:1.3}
+.card{background:linear-gradient(168deg,var(--ink3),var(--ink2) 75%);border:1px solid var(--line);border-radius:16px;padding:14px;min-width:0}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.ctitle{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--dim)}
+.mini{border:1px solid var(--line2);background:var(--ink);color:var(--mut);font-size:10.5px;font-weight:700;
+  padding:5px 9px;border-radius:8px;cursor:pointer;transition:.18s;font-family:var(--sans)}
+.mini:hover{color:var(--cyan);border-color:var(--cyan)}
+.chart{width:100%;height:auto;display:block;border-radius:10px;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--mut)}
+.legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.tbl{max-height:236px;overflow:auto;border:1px solid var(--line);border-radius:11px}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th{position:sticky;top:0;background:var(--raise);color:var(--dim);font-size:9.5px;letter-spacing:.8px;
+  text-align:right;padding:8px 10px;font-weight:800;border-bottom:1px solid var(--line2);z-index:2}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(30,44,68,.55);white-space:nowrap}
+tbody tr:hover{background:rgba(34,211,238,.05)}
+tbody tr:last-child td{border-bottom:0}
+
+/* ---------- DCA строки ---------- */
+.rows{display:flex;flex-direction:column;gap:6px;max-height:250px;overflow:auto;padding-right:3px}
+.row{display:grid;grid-template-columns:20px 1fr 1fr 30px;gap:5px;align-items:center}
+.row .idx{font-family:var(--mono);font-size:10.5px;color:var(--dim);text-align:center}
+.row input{padding:7px 8px;font-size:12.5px}
+.row .del{width:30px;height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--ink);
+  color:var(--red);cursor:pointer;font-size:14px;line-height:1;transition:.15s}
+.row .del:hover{background:rgba(255,77,109,.14);border-color:var(--red)}
+.rowhead{display:grid;grid-template-columns:20px 1fr 1fr 30px;gap:5px;font-size:9.5px;color:var(--dim);
+  letter-spacing:.6px;font-weight:800;margin-bottom:5px}
+.rowhead span:nth-child(2),.rowhead span:nth-child(3){padding-left:3px}
+.addrow{width:100%;margin-top:8px;border:1px dashed var(--line2);background:transparent;color:var(--cyan);
+  font-family:var(--sans);font-size:12px;font-weight:700;padding:9px;border-radius:10px;cursor:pointer;transition:.18s}
+.addrow:hover{background:rgba(34,211,238,.07);border-color:var(--cyan)}
+
+/* ---------- журнал ---------- */
+.jbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chips{display:flex;gap:5px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);background:var(--ink);color:var(--mut);font-size:11px;font-weight:700;
+  padding:6px 11px;border-radius:99px;cursor:pointer;transition:.18s;font-family:var(--sans)}
+.chip:hover{color:var(--txt);border-color:var(--cyan)}
+.chip.on{background:linear-gradient(135deg,var(--violet),var(--magenta));color:#fff;border-color:transparent}
+.jbar input[type=search]{flex:1;min-width:150px;font-family:var(--sans);font-size:13px}
+.jlist{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow:auto;padding-right:3px}
+.jitem{display:flex;gap:11px;align-items:center;background:var(--ink);border:1px solid var(--line);
+  border-radius:12px;padding:11px 12px;transition:.2s;animation:rise .35s ease}
+.jitem:hover{border-color:var(--line2);transform:translateX(3px)}
+.jbadge{flex:none;font-size:9px;font-weight:800;letter-spacing:.7px;padding:4px 8px;border-radius:7px}
+.jbody{flex:1;min-width:0}
+.jt{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.js{font-family:var(--mono);font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jtime{font-family:var(--mono);font-size:10px;color:var(--dim);flex:none}
+.empty{text-align:center;padding:34px 16px;color:var(--dim);font-size:13px;border:1px dashed var(--line2);border-radius:13px}
+.empty b{display:block;color:var(--mut);font-size:14px;margin-bottom:5px}
+
+/* ---------- обучение ---------- */
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:13px}
+.lc{background:linear-gradient(168deg,var(--ink3),var(--ink2));border:1px solid var(--line);
+  border-radius:16px;padding:17px;transition:.28s;position:relative;overflow:hidden}
+.lc:hover{transform:translateY(-4px);border-color:var(--line2)}
+.lc::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;
+  filter:blur(38px);opacity:.32;background:var(--green)}
+.lc:nth-child(2)::after{background:var(--amber)}.lc:nth-child(3)::after{background:var(--red)}
+.lc:nth-child(4)::after{background:var(--violet)}
+.lc h3{font-size:15px;letter-spacing:-.3px;margin-bottom:8px;position:relative}
+.lc p{font-size:13px;color:var(--mut);position:relative}
+.lc .num{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:9px;display:block;position:relative}
+.rule{margin-top:14px;background:linear-gradient(120deg,rgba(0,230,160,.09),rgba(167,139,250,.09));
+  border:1px solid rgba(0,230,160,.28);border-radius:16px;padding:18px}
+.rule b{color:var(--green)}
+.rule p{font-size:14px;color:#cfe4f7}
+
+/* ---------- партнёрка ---------- */
+.ref{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.rl{display:flex;align-items:center;gap:12px;background:linear-gradient(150deg,var(--ink3),var(--ink2));
+  border:1px solid var(--line);border-radius:15px;padding:15px;text-decoration:none;color:var(--txt);transition:.25s}
+.rl:hover{transform:translateY(-3px);border-color:var(--green);box-shadow:0 14px 34px -18px var(--green)}
+.rlogo{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:900;font-size:15px;color:#04120c}
+.rl .n{font-size:14px;font-weight:800}
+.rl .d{font-size:11.5px;color:var(--mut)}
+.rl .arrow{margin-left:auto;color:var(--dim);transition:.25s}
+.rl:hover .arrow{color:var(--green);transform:translateX(4px)}
+
+/* ---------- подвал / тост ---------- */
+footer{border-top:1px solid var(--line);margin-top:36px;padding:26px 0 40px;position:relative;z-index:10}
+.fgrid{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:flex-start}
+footer p{font-size:12px;color:var(--dim);max-width:62ch}
+footer .disc{margin-top:10px;color:var(--amber);font-size:11.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,140%);z-index:90;
+  display:flex;align-items:center;gap:12px;background:var(--raise);border:1px solid var(--line2);
+  border-radius:13px;padding:12px 15px;box-shadow:0 20px 50px -18px #000;transition:transform .38s cubic-bezier(.2,.9,.25,1);
+  max-width:calc(100vw - 28px)}
+.toast.show{transform:translate(-50%,0)}
+.toast .msg{font-size:13px;font-weight:600}
+.toast .undo{background:linear-gradient(135deg,var(--amber),var(--magenta));border:0;color:#1a0508;font-weight:800;
+  font-size:11.5px;padding:7px 12px;border-radius:8px;cursor:pointer;font-family:var(--sans);flex:none}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.25,1),transform .7s cubic-bezier(.2,.8,.25,1)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  *{animation-duration:.001s!important;transition-duration:.001s!important}
+  html{scroll-behavior:auto}.reveal{opacity:1;transform:none}.stg{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-<h1>Крипто-калькуляторы</h1>
-<p class="sub">Считаем честно: с комиссиями биржи, без розовых очков.</p>
-<div class="tabs">
-<button class="on" onclick="tab(0,this)">Grid-бот</button>
-<button onclick="tab(1,this)">Ликвидация</button>
-<button onclick="tab(2,this)">DCA</button>
-<button onclick="tab(3,this)">Фандинг</button>
+
+<div class="bg" aria-hidden="true">
+  <div class="mesh"></div>
+  <div class="aurora a1"></div><div class="aurora a2"></div>
+  <div class="aurora a3"></div><div class="aurora a4"></div>
+  <div class="gridlines"></div><div class="grain"></div>
 </div>
 
-<div class="tab on" id="t0">
-<label>Капитал, USDT</label><input id="g_cap" type="number" value="500">
-<label>Нижняя цена диапазона</label><input id="g_lo" type="number" value="90000">
-<label>Верхняя цена диапазона</label><input id="g_hi" type="number" value="110000">
-<label>Количество сеток</label><input id="g_n" type="number" value="20">
-<label>Комиссия биржи за сделку, %</label><input id="g_fee" type="number" value="0.1" step="0.01">
-<button class="calc" onclick="grid()">Рассчитать</button>
-<div class="res" id="g_res"></div>
+<header class="nav" id="nav">
+  <a class="brand" href="#top" style="text-decoration:none;color:inherit">
+    <span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#04120c" stroke-width="2.6" stroke-linecap="round"><path d="M3 17l5-6 4 3 5-8"/><path d="M17 6h4v4"/></svg></span>
+    <span>Крипто-калькуляторы<small>ЧЕСТНО · С КОМИССИЯМИ</small></span>
+  </a>
+  <nav class="navlinks" id="navlinks">
+    <a href="#grid">Grid-бот</a><a href="#liq">Ликвидация</a>
+    <a href="#dca">DCA</a><a href="#fund">Фандинг</a>
+    <a href="#journal">Журнал</a><a href="#learn">Ликбез</a>
+  </nav>
+  <a class="navcta" href="#grid">Считать →</a>
+</header>
+
+<div class="ticker" aria-hidden="true">
+  <span class="tag">ДЕМО-КОТИРОВКИ</span>
+  <div class="tickwrap" id="tick"></div>
 </div>
 
-<div class="tab" id="t1">
-<label>Цена входа</label><input id="l_p" type="number" value="100000">
-<label>Плечо</label><input id="l_lev" type="number" value="10">
-<label>Направление</label><select id="l_dir"><option value="1">Long</option><option value="-1">Short</option></select>
-<label>Поддерживающая маржа, % (обычно 0.4–0.5)</label><input id="l_mmr" type="number" value="0.5" step="0.1">
-<button class="calc" onclick="liq()">Рассчитать</button>
-<div class="res" id="l_res"></div>
+<main id="top">
+<div class="wrap">
+
+  <section class="hero">
+    <span class="pill stg" style="animation-delay:.05s"><span class="dot"></span>Все расчёты идут прямо в браузере · данные никуда не уходят</span>
+    <h1 class="stg" style="animation-delay:.14s">Бот делает 100 сделок. <em>А прибыль?</em></h1>
+    <p class="lede stg" style="animation-delay:.24s">Большинство калькуляторов показывают грязную прибыль и молчат про комиссии. Здесь <b>комиссия биржи вычитается из каждого цикла</b> — и сразу видно, где сетка работает на тебя, а где на биржу.</p>
+    <div class="herostats stg" style="animation-delay:.34s">
+      <div class="hs"><div class="v">4</div><div class="k">КАЛЬКУЛЯТОРА</div></div>
+      <div class="hs"><div class="v">0 ₸</div><div class="k">СТОИМОСТЬ</div></div>
+      <div class="hs"><div class="v">2×fee</div><div class="k">ПОРОГ ШАГА СЕТКИ</div></div>
+      <div class="hs"><div class="v">100%</div><div class="k">ЛОКАЛЬНО В БРАУЗЕРЕ</div></div>
+    </div>
+  </section>
+
+  <!-- ============ GRID ============ -->
+  <section id="grid" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--green),var(--cyan))">01</span>
+      <div><h2>Grid-бот: прибыль за вычетом комиссий</h2>
+      <p class="sdesc">Сетка покупает на уровне ниже и продаёт на уровень выше. Каждый такой круг облагается комиссией дважды. Двигай ползунки — всё пересчитывается мгновенно.</p></div>
+    </div>
+    <div class="lab">
+      <div class="panel">
+        <div class="ptitle"><span>ПАРАМЕТРЫ СЕТКИ</span><span class="live"><span class="dot"></span>LIVE</span></div>
+        <div class="f"><label>Капитал, USDT <span class="val" id="v_cap"></span></label>
+          <input type="range" min="50" max="20000" step="50" data-bind="grid.cap">
+          <input type="number" min="1" step="50" data-bind="grid.cap" style="margin-top:6px"></div>
+        <div class="f"><label>Нижняя цена</label><input type="number" min="0.0001" step="100" data-bind="grid.lo"></div>
+        <div class="f"><label>Верхняя цена</label><input type="number" min="0.0001" step="100" data-bind="grid.hi"></div>
+        <div class="f"><label>Количество сеток <span class="val" id="v_n"></span></label>
+          <div class="step">
+            <button data-step="grid.n" data-delta="-1" data-min="2" data-max="200" aria-label="меньше">−</button>
+            <input type="number" min="2" max="200" step="1" data-bind="grid.n" data-int="1">
+            <button data-step="grid.n" data-delta="1" data-min="2" data-max="200" aria-label="больше">+</button>
+          </div>
+          <input type="range" min="2" max="200" step="1" data-bind="grid.n" data-int="1"></div>
+        <div class="f"><label>Комиссия за сделку, % <span class="val" id="v_fee"></span></label>
+          <select id="feepreset">
+            <option value="0.1">0.100% — базовая спот</option>
+            <option value="0.075">0.075% — со скидкой за токен биржи</option>
+            <option value="0.02">0.020% — VIP-уровень</option>
+            <option value="0.05">0.050% — фьючерс maker</option>
+            <option value="0">0.000% — нулевая промо-пара</option>
+            <option value="custom">Своя комиссия…</option>
+          </select>
+          <input type="number" min="0" max="2" step="0.005" data-bind="grid.fee" style="margin-top:6px"></div>
+        <div class="f"><label>Тип сетки</label>
+          <div class="seg" id="segmode">
+            <button data-toggle="grid.mode" data-value="arith">Арифметическая</button>
+            <button data-toggle="grid.mode" data-value="geom">Геометрическая</button>
+          </div></div>
+        <div class="acts">
+          <button class="btn" data-reset="grid">↺ Сброс</button>
+          <button class="btn" data-rand="grid">⚄ Случайно</button>
+          <button class="btn" data-copy="grid">⧉ Копировать</button>
+          <button class="btn" data-svg="gridChart" data-name="grid-setka">↓ SVG</button>
+          <button class="btn pri" data-save="grid">＋ Сохранить в журнал</button>
+        </div>
+      </div>
+      <div class="out">
+        <div class="kpis" id="gridKpi"></div>
+        <div id="gridNote"></div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ЛЕСТНИЦА СЕТКИ · ЦЕНА И ПРИБЫЛЬ</span>
+            <button class="mini" data-svg="gridChart" data-name="grid-setka">Скачать SVG</button></div>
+          <div id="gridChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--green)"></i>покупка</span>
+            <span><i style="background:var(--cyan)"></i>продажа</span>
+            <span><i style="background:var(--amber)"></i>комиссия за круг</span>
+            <span><i style="background:var(--red)"></i>убыточный уровень</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ЧИСТАЯ ПРИБЫЛЬ ПО УРОВНЯМ, %</span><span class="ctitle" id="gridProfNote"></span></div>
+          <div id="gridBars"></div>
+        </div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">РАЗБОР ПО УРОВНЯМ</span><span class="ctitle" id="gridRows"></span></div>
+          <div class="tbl"><table><thead><tr><th>Уровень</th><th>Покупка</th><th>Продажа</th><th>Комиссия</th><th>Чистыми</th><th>%</th></tr></thead><tbody id="gridTbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LIQ ============ -->
+  <section id="liq" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--red),var(--amber))">02</span>
+      <div><h2>Ликвидация: где заканчивается маржа</h2>
+      <p class="sdesc">Изолированная маржа. Показывает, на сколько процентов цена должна пойти против тебя, чтобы позиция закрылась принудительно.</p></div>
+    </div>
+    <div class="lab">
+      <div class="panel">
+        <div class="ptitle"><span>ПАРАМЕТРЫ ПОЗИЦИИ</span><span class="live"><span class="dot"></span>LIVE</span></div>
+        <div class="f"><label>Цена входа</label><input type="number" min="0.0001" step="100" data-bind="liq.entry"></div>
+        <div class="f"><label>Плечо <span class="val" id="v_lev"></span></label>
+          <div class="step">
+            <button data-step="liq.lev" data-delta="-1" data-min="1" data-max="125">−</button>
+            <input type="number" min="1" max="125" step="1" data-bind="liq.lev" data-int="1">
+            <button data-step="liq.lev" data-delta="1" data-min="1" data-max="125">+</button>
+          </div>
+          <input type="range" min="1" max="125" step="1" data-bind="liq.lev" data-int="1"></div>
+        <div class="f"><label>Направление</label>
+          <div class="seg d" id="segdir">
+            <button data-toggle="liq.dir" data-value="1">LONG</button>
+            <button data-toggle="liq.dir" data-value="-1">SHORT</button>
+          </div></div>
+        <div class="f"><label>Размер позиции, $ <span class="val" id="v_pos"></span></label>
+          <input type="range" min="100" max="100000" step="100" data-bind="liq.pos">
+          <input type="number" min="1" step="100" data-bind="liq.pos" style="margin-top:6px"></div>
+        <div class="f"><label>Поддерживающая маржа, % <span class="val" id="v_mmr"></span></label>
+          <input type="range" min="0.1" max="5" step="0.1" data-bind="liq.mmr">
+          <input type="number" min="0" max="20" step="0.1" data-bind="liq.mmr" style="margin-top:6px"></div>
+        <div class="acts">
+          <button class="btn" data-reset="liq">↺ Сброс</button>
+          <button class="btn" data-rand="liq">⚄ Случайно</button>
+          <button class="btn" data-copy="liq">⧉ Копировать</button>
+          <button class="btn" data-svg="liqChart" data-name="likvidaciya">↓ SVG</button>
+          <button class="btn pri" data-save="liq">＋ Сохранить в журнал</button>
+        </div>
+      </div>
+      <div class="out">
+        <div class="kpis" id="liqKpi"></div>
+        <div id="liqNote"></div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ШКАЛА ЦЕНЫ · ЗОНА ЛИКВИДАЦИИ</span>
+            <button class="mini" data-svg="liqChart" data-name="likvidaciya">Скачать SVG</button></div>
+          <div id="liqChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--cyan)"></i>вход</span>
+            <span><i style="background:var(--red)"></i>ликвидация</span>
+            <span><i style="background:var(--green)"></i>безопасная сторона</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ЗАПАС ДО ЛИКВИДАЦИИ ПРИ РАЗНЫХ ПЛЕЧАХ</span></div>
+          <div id="liqBars"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DCA ============ -->
+  <section id="dca" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--violet),var(--magenta))">03</span>
+      <div><h2>DCA: средняя цена и безубыток</h2>
+      <p class="sdesc">Усреднение несколькими покупками. Добавляй и удаляй сделки, меняй текущую цену — средняя и PnL пересчитываются сразу.</p></div>
+    </div>
+    <div class="lab">
+      <div class="panel">
+        <div class="ptitle"><span>ПОКУПКИ</span><span class="live"><span class="dot"></span>LIVE</span></div>
+        <div class="f"><label>Текущая цена <span class="val" id="v_cur"></span></label>
+          <input type="number" min="0.0001" step="100" data-bind="dca.cur">
+          <input type="range" min="40000" max="160000" step="500" data-bind="dca.cur"></div>
+        <div class="rowhead"><span>#</span><span>ЦЕНА</span><span>СУММА $</span><span></span></div>
+        <div class="rows" id="dcaRows"></div>
+        <button class="addrow" id="addRow">＋ Добавить покупку</button>
+        <div class="acts">
+          <button class="btn" data-reset="dca">↺ Сброс</button>
+          <button class="btn" data-rand="dca">⚄ Случайно</button>
+          <button class="btn" data-copy="dca">⧉ Копировать</button>
+          <button class="btn" data-svg="dcaChart" data-name="dca-usrednenie">↓ SVG</button>
+          <button class="btn pri" data-save="dca">＋ Сохранить в журнал</button>
+        </div>
+      </div>
+      <div class="out">
+        <div class="kpis" id="dcaKpi"></div>
+        <div id="dcaNote"></div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ЦЕНЫ ПОКУПОК · СРЕДНЯЯ · ТЕКУЩАЯ</span>
+            <button class="mini" data-svg="dcaChart" data-name="dca-usrednenie">Скачать SVG</button></div>
+          <div id="dcaChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--violet)"></i>покупки (размер точки = сумма)</span>
+            <span><i style="background:var(--amber)"></i>средняя цена</span>
+            <span><i style="background:var(--cyan)"></i>текущая цена</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">ВКЛАД КАЖДОЙ ПОКУПКИ</span></div>
+          <div class="tbl"><table><thead><tr><th>#</th><th>Цена</th><th>Сумма</th><th>Монет</th><th>Доля</th><th>PnL</th></tr></thead><tbody id="dcaTbody"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FUND ============ -->
+  <section id="fund" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--amber),var(--magenta))">04</span>
+      <div><h2>Фандинг: сколько стоит держать позицию</h2>
+      <p class="sdesc">Бессрочные фьючерсы берут плату за удержание каждые 8 часов. На длинном горизонте это съедает больше, чем комиссии.</p></div>
+    </div>
+    <div class="lab">
+      <div class="panel">
+        <div class="ptitle"><span>ПАРАМЕТРЫ УДЕРЖАНИЯ</span><span class="live"><span class="dot"></span>LIVE</span></div>
+        <div class="f"><label>Размер позиции, $ <span class="val" id="v_fpos"></span></label>
+          <input type="range" min="100" max="100000" step="100" data-bind="fund.pos">
+          <input type="number" min="1" step="100" data-bind="fund.pos" style="margin-top:6px"></div>
+        <div class="f"><label>Ставка за период, % <span class="val" id="v_rate"></span></label>
+          <input type="range" min="-0.3" max="0.3" step="0.005" data-bind="fund.rate">
+          <input type="number" min="-3" max="3" step="0.005" data-bind="fund.rate" style="margin-top:6px"></div>
+        <div class="f"><label>Дней удержания <span class="val" id="v_days"></span></label>
+          <div class="step">
+            <button data-step="fund.days" data-delta="-1" data-min="1" data-max="365">−</button>
+            <input type="number" min="1" max="365" step="1" data-bind="fund.days" data-int="1">
+            <button data-step="fund.days" data-delta="1" data-min="1" data-max="365">+</button>
+          </div>
+          <input type="range" min="1" max="365" step="1" data-bind="fund.days" data-int="1"></div>
+        <div class="f"><label>Позиция</label>
+          <div class="seg d" id="segfdir">
+            <button data-toggle="fund.dir" data-value="1">LONG</button>
+            <button data-toggle="fund.dir" data-value="-1">SHORT</button>
+          </div></div>
+        <div class="f"><label>Выплат в сутки</label>
+          <select data-bind="fund.per"><option value="3">3 — каждые 8 часов</option><option value="1">1 — раз в сутки</option><option value="6">6 — каждые 4 часа</option></select></div>
+        <div class="acts">
+          <button class="btn" data-reset="fund">↺ Сброс</button>
+          <button class="btn" data-rand="fund">⚄ Случайно</button>
+          <button class="btn" data-copy="fund">⧉ Копировать</button>
+          <button class="btn" data-svg="fundChart" data-name="fanding">↓ SVG</button>
+          <button class="btn pri" data-save="fund">＋ Сохранить в журнал</button>
+        </div>
+      </div>
+      <div class="out">
+        <div class="kpis" id="fundKpi"></div>
+        <div id="fundNote"></div>
+        <div class="card">
+          <div class="chead"><span class="ctitle">НАКОПЛЕННЫЙ ФАНДИНГ ПО ДНЯМ</span>
+            <button class="mini" data-svg="fundChart" data-name="fanding">Скачать SVG</button></div>
+          <div id="fundChart"></div>
+          <div class="legend">
+            <span><i style="background:var(--red)"></i>платишь ты</span>
+            <span><i style="background:var(--green)"></i>платят тебе</span>
+            <span><i style="background:var(--amber)"></i>годовых в пересчёте</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ЖУРНАЛ ============ -->
+  <section id="journal" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--cyan),var(--blue))">05</span>
+      <div><h2>Журнал расчётов</h2>
+      <p class="sdesc">Сохраняй удачные конфигурации и сравнивай их. Всё лежит в памяти твоего браузера — ни аккаунта, ни сервера.</p></div>
+    </div>
+    <div class="card" style="margin-bottom:clamp(34px,5vw,58px)">
+      <div class="jbar">
+        <div class="chips" id="jchips">
+          <button class="chip on" data-filter="all">Все</button>
+          <button class="chip" data-filter="grid">Grid</button>
+          <button class="chip" data-filter="liq">Ликвидация</button>
+          <button class="chip" data-filter="dca">DCA</button>
+          <button class="chip" data-filter="fund">Фандинг</button>
+        </div>
+        <input type="search" id="jsearch" placeholder="Поиск по журналу…">
+        <button class="mini" id="jexport">↓ Экспорт JSON</button>
+        <button class="mini" id="jclear">Очистить</button>
+      </div>
+      <div class="jlist" id="jlist"></div>
+    </div>
+  </section>
+
+  <!-- ============ ЛИКБЕЗ ============ -->
+  <section id="learn" class="reveal">
+    <div class="shead">
+      <span class="snum" style="background:linear-gradient(135deg,var(--green),var(--violet))">06</span>
+      <div><h2>Четыре вещи, которые съедают депозит</h2>
+      <p class="sdesc">Коротко и без воды — то, что стоит понять до первого запуска бота.</p></div>
+    </div>
+    <div class="learn">
+      <div class="lc"><span class="num g">01 · КОМИССИЯ</span><h3>Круг стоит двойную комиссию</h3>
+        <p>Покупка и продажа — две сделки. При 0,1% за сделку круг стоит 0,2%. Если шаг сетки меньше — каждый «плюсовой» цикл на самом деле минусовой.</p></div>
+      <div class="lc"><span class="num a">02 · ЧАСТОТА</span><h3>100 сделок — это расход, а не достижение</h3>
+        <p>Чем больше сделок, тем больше оборот и комиссии. Сотня сделок в день на маленьком депозите сжигает капитал быстрее, чем рынок его двигает.</p></div>
+      <div class="lc"><span class="num r">03 · ПЛЕЧО</span><h3>Плечо приближает ликвидацию</h3>
+        <p>На 10x запас около 9–10%, на 50x — около 2%. Обычное дневное движение рынка закрывает такую позицию принудительно, и маржа не возвращается.</p></div>
+      <div class="lc"><span class="num v">04 · ФАНДИНГ</span><h3>Держать — тоже платно</h3>
+        <p>0,01% каждые 8 часов — это 0,03% в сутки и около 11% годовых от размера позиции. На плече 10x это уже больше 100% годовых от твоей маржи.</p></div>
+    </div>
+    <div class="rule">
+      <p><b>Главное правило:</b> бот умножает капитал, но не создаёт его из нуля. Сначала посчитай комиссии, потом размер позиции, и только потом запускай. Стабильный плюс каждый день не гарантирует ни одна стратегия — тот, кто обещает такое, продаёт тебе мечту, а не доход.</p>
+    </div>
+
+    <div class="shead" style="margin-top:34px">
+      <span class="snum" style="background:linear-gradient(135deg,var(--amber),var(--green))">07</span>
+      <div><h2>Где комиссия ниже</h2>
+      <p class="sdesc">Ссылки партнёрские: если зарегистрируешься по ним, сайт получает часть комиссии биржи — с тебя ничего не списывается.</p></div>
+    </div>
+    <!-- ЗАМЕНИ href на свои реферальные ссылки, когда одобрят заявку в партнёрке -->
+    <div class="ref">
+      <a class="rl" href="https://www.binance.com/ru/register" target="_blank" rel="noopener noreferrer">
+        <span class="rlogo" style="background:linear-gradient(135deg,#ffb020,#ffe08a)">B</span>
+        <span><span class="n">Binance</span><br><span class="d">Спот, grid-боты, скидка за BNB</span></span><span class="arrow">→</span></a>
+      <a class="rl" href="https://www.bybit.com/ru-RU/register" target="_blank" rel="noopener noreferrer">
+        <span class="rlogo" style="background:linear-gradient(135deg,#ffb020,#ff5cc8)">By</span>
+        <span><span class="n">Bybit</span><br><span class="d">Деривативы и копи-трейдинг</span></span><span class="arrow">→</span></a>
+      <a class="rl" href="https://www.okx.com/join" target="_blank" rel="noopener noreferrer">
+        <span class="rlogo" style="background:linear-gradient(135deg,#22d3ee,#a78bfa)">OK</span>
+        <span><span class="n">OKX</span><br><span class="d">Низкие мейкер-комиссии</span></span><span class="arrow">→</span></a>
+    </div>
+  </section>
+
 </div>
 
-<div class="tab" id="t2">
-<label>Сумма одной покупки, $</label><input id="d_amt" type="number" value="100">
-<label>Цены покупок через запятую</label><input id="d_prices" type="text" value="100000, 92000, 85000">
-<label>Текущая цена</label><input id="d_cur" type="number" value="95000">
-<button class="calc" onclick="dca()">Рассчитать</button>
-<div class="res" id="d_res"></div>
-</div>
+<footer><div class="wrap"><div class="fgrid">
+  <div>
+    <div class="brand" style="margin-bottom:9px"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="#04120c" stroke-width="2.6" stroke-linecap="round"><path d="M3 17l5-6 4 3 5-8"/><path d="M17 6h4v4"/></svg></span><span>Крипто-калькуляторы</span></div>
+    <p>Расчёты выполняются локально в браузере и никуда не отправляются. Журнал хранится в памяти твоего устройства. Котировки в бегущей строке — демонстрационные, не рыночные данные.</p>
+    <p class="disc">⚠️ Все значения приблизительные. Это образовательный инструмент, а не инвестиционная рекомендация. Точные комиссии, ставки и цену ликвидации смотри в интерфейсе своей биржи.</p>
+  </div>
+  <p style="font-family:var(--mono);font-size:11px">© <span id="yr"></span> · Считай до того, как рискуешь</p>
+</div></div></footer>
+</main>
 
-<div class="tab" id="t3">
-<label>Размер позиции, $</label><input id="f_pos" type="number" value="1000">
-<label>Ставка фандинга за 8 часов, %</label><input id="f_rate" type="number" value="0.01" step="0.001">
-<label>Сколько дней держишь позицию</label><input id="f_days" type="number" value="30">
-<button class="calc" onclick="fund()">Рассчитать</button>
-<div class="res" id="f_res"></div>
-</div>
-
-<!-- ЗАМЕНИ href="#" на свои реферальные ссылки, когда одобрят заявку в партнёрке биржи -->
-<div class="ref">💡 Комиссия решает: чем она ниже, тем больше сеток grid-бота в плюсе.
-<br><a href="#" target="_blank">Биржа 1 — регистрация</a> · <a href="#" target="_blank">Биржа 2 — регистрация</a>
-</div>
-<footer>Расчёты приблизительные и не являются инвестиционной рекомендацией.</footer>
+<div class="toast" id="toast"><span class="msg" id="toastMsg"></span><button class="undo" id="toastUndo" hidden>Вернуть</button></div>
 
 <script>
-function tab(i,btn){
- document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',i===j));
- document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('on'));
- btn.classList.add('on');
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const nf=(n,d)=>{d=d===undefined?2:d;if(!isFinite(n))n=0;return Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const money=(n,d)=>'$'+nf(n,d===undefined?2:d);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+const DEF={
+  grid:{cap:1000,lo:90000,hi:110000,n:24,fee:0.1,mode:'arith'},
+  liq:{entry:100000,lev:10,dir:1,pos:5000,mmr:0.5},
+  dca:{cur:95000,rows:[{p:100000,a:150},{p:94000,a:150},{p:88000,a:200},{p:82000,a:250}]},
+  fund:{pos:5000,rate:0.01,days:30,dir:1,per:3}
+};
+let S=JSON.parse(JSON.stringify(DEF));
+const LAST={};
+
+/* ---------- связывание ---------- */
+const gp=p=>p.split('.').reduce((a,k)=>a[k],S);
+const sp=(p,v)=>{const k=p.split('.'),l=k.pop();k.reduce((a,x)=>a[x],S)[l]=v;};
+function sync(path){
+  $$('[data-bind="'+path+'"]').forEach(el=>{if(document.activeElement!==el)el.value=gp(path);});
+  $$('[data-toggle="'+path+'"]').forEach(b=>b.classList.toggle('on',String(gp(path))===b.dataset.value));
 }
-function v(id){return parseFloat(document.getElementById(id).value)}
-function out(id,txt){document.getElementById(id).innerHTML=txt}
-function grid(){
- const cap=v('g_cap'),lo=v('g_lo'),hi=v('g_hi'),n=Math.floor(v('g_n')),f=v('g_fee')/100;
- if(!(cap>0&&lo>0&&hi>lo&&n>=2&&f>=0))return out('g_res','<span class="warn">Проверь ввод: верхняя цена выше нижней, сеток ≥ 2.</span>');
- const step=(hi-lo)/n,inv=cap/n;
- let minPct=1e9,maxPct=-1e9;
- for(let i=0;i<n;i++){
-  const p=lo+i*step,pct=step/p-f*(1+(p+step)/p);
-  minPct=Math.min(minPct,pct);maxPct=Math.max(maxPct,pct);
- }
- let s=`Шаг сетки: $${step.toFixed(2)} (${(step/lo*100).toFixed(3)}% у нижней границы)
-Инвестиция на сетку: $${inv.toFixed(2)}
-Прибыль за цикл: от ${(minPct*100).toFixed(3)}% до ${(maxPct*100).toFixed(3)}%
-В деньгах: $${(inv*minPct).toFixed(3)}–$${(inv*maxPct).toFixed(3)} за цикл
-Минимальный шаг, чтобы не работать на биржу: > ${(2*f*100).toFixed(3)}%`;
- s+=minPct<=0?'\n<span class="warn">⚠️ Часть сеток убыточна после комиссий. Уменьши число сеток или снизь комиссию.</span>':'\n<span class="ok">✓ Все сетки в плюсе после комиссий. Но число циклов зависит от рынка и не гарантировано.</span>';
- out('g_res',s);
+function syncAll(){Object.keys(DEF).forEach(k=>Object.keys(DEF[k]).forEach(k2=>sync(k+'.'+k2)));}
+function feeSelect(v){
+  const sel=$('#feepreset');
+  const match=Array.from(sel.options).find(o=>o.value!=='custom'&&parseFloat(o.value)===v);
+  sel.value=match?match.value:'custom';
 }
-function liq(){
- const p=v('l_p'),lev=v('l_lev'),dir=v('l_dir'),mmr=v('l_mmr')/100;
- if(!(p>0&&lev>=1&&mmr>=0))return out('l_res','<span class="warn">Проверь ввод.</span>');
- const lp=dir>0?p*(1-1/lev+mmr):p*(1+1/lev-mmr);
- let s=`Цена ликвидации ≈ ${lp.toFixed(2)}
-Движение против тебя до ликвидации: ${(Math.abs(lp-p)/p*100).toFixed(2)}%`;
- s+=lev>10?'\n<span class="warn">⚠️ Плечо выше 10x: одно дневное движение может ликвидировать позицию.</span>':'';
- s+='\nПриближённо, без комиссий и фандинга. Точное значение — в интерфейсе биржи.';
- out('l_res',s);
+$$('[data-bind]').forEach(el=>{
+  el.addEventListener('input',()=>{
+    const p=el.dataset.bind;let v;
+    if(el.tagName==='SELECT'){v=isNaN(parseFloat(el.value))?el.value:parseFloat(el.value);}
+    else{v=parseFloat(el.value);if(!isFinite(v))return;}
+    if(el.dataset.int)v=Math.round(v);
+    if(el.type==='range'){const mn=parseFloat(el.min),mx=parseFloat(el.max);if(isFinite(mn)&&isFinite(mx))v=clamp(v,mn,mx);}
+    sp(p,v);sync(p);if(p==='grid.fee')feeSelect(v);render(p.split('.')[0]);
+  });
+  el.addEventListener('blur',()=>{
+    const p=el.dataset.bind;let v=parseFloat(el.value);
+    if(isFinite(v)){const mn=parseFloat(el.min),mx=parseFloat(el.max);
+      if(isFinite(mn))v=Math.max(mn,v);if(isFinite(mx))v=Math.min(mx,v);
+      if(el.dataset.int)v=Math.round(v);sp(p,v);}
+    el.value=gp(p);if(p==='grid.fee')feeSelect(gp(p));render(p.split('.')[0]);
+  });
+});
+$$('[data-toggle]').forEach(b=>b.addEventListener('click',()=>{
+  const p=b.dataset.toggle,v=isNaN(parseFloat(b.dataset.value))?b.dataset.value:parseFloat(b.dataset.value);
+  sp(p,v);sync(p);render(p.split('.')[0]);
+}));
+$$('[data-step]').forEach(b=>b.addEventListener('click',()=>{
+  const p=b.dataset.step,d=parseFloat(b.dataset.delta);
+  sp(p,clamp(Math.round(gp(p))+d,parseFloat(b.dataset.min),parseFloat(b.dataset.max)));
+  sync(p);render(p.split('.')[0]);
+}));
+$('#feepreset').addEventListener('change',e=>{
+  if(e.target.value==='custom')return;
+  S.grid.fee=parseFloat(e.target.value);sync('grid.fee');render('grid');
+});
+
+/* ---------- SVG helpers ---------- */
+const C={g:'#00e6a0',c:'#22d3ee',v:'#a78bfa',b:'#3b82f6',a:'#ffb020',r:'#ff4d6d',m:'#ff5cc8',
+  ink:'#0a0f1a',line:'#1e2c44',line2:'#2b3d5c',mut:'#8ea3c8',dim:'#5f739a',txt:'#e9effc'};
+const svgOpen=(w,h)=>'<svg class="chart" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" font-family="ui-monospace,Menlo,Consolas,monospace"><rect width="'+w+'" height="'+h+'" fill="'+C.ink+'" rx="10"/>';
+const txt=(x,y,s,f,c,anc,w)=>'<text x="'+x+'" y="'+y+'" fill="'+(c||C.mut)+'" font-size="'+(f||10)+'" text-anchor="'+(anc||'start')+'"'+(w?' font-weight="'+w+'"':'')+'>'+esc(s)+'</text>';
+const ln=(x1,y1,x2,y2,c,w,dash)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+(w||1)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+
+/* ---------- GRID ---------- */
+function gridCalc(){
+  const g=S.grid,lo=Math.min(g.lo,g.hi),hi=Math.max(g.lo,g.hi),
+    n=clamp(Math.round(g.n),2,200),f=Math.max(0,g.fee)/100,cap=Math.max(1,g.cap),inv=cap/n;
+  const L=[];
+  if(g.mode==='geom'){const r=Math.pow(hi/lo,1/n);for(let i=0;i<=n;i++)L.push(lo*Math.pow(r,i));}
+  else{const st=(hi-lo)/n;for(let i=0;i<=n;i++)L.push(lo+i*st);}
+  const rows=[];
+  for(let i=0;i<n;i++){
+    const p=L[i],q=L[i+1],qty=inv/p,gross=qty*(q-p),fb=inv*f,fs=qty*q*f,net=gross-fb-fs;
+    rows.push({i:i,p:p,q:q,qty:qty,gross:gross,fees:fb+fs,net:net,pct:net/inv*100});
+  }
+  const pcts=rows.map(r=>r.pct);
+  return {lo:lo,hi:hi,n:n,f:f,cap:cap,inv:inv,L:L,rows:rows,
+    min:Math.min.apply(null,pcts),max:Math.max.apply(null,pcts),
+    feeShare:rows[0].gross>0?rows[0].fees/rows[0].gross*100:0,
+    sweep:rows.reduce((s,r)=>s+r.net,0),
+    sweepFees:rows.reduce((s,r)=>s+r.fees,0),
+    stepPct:(L[1]-L[0])/L[0]*100};
 }
-function dca(){
- const amt=v('d_amt'),cur=v('d_cur');
- const ps=document.getElementById('d_prices').value.split(',').map(x=>parseFloat(x.trim())).filter(x=>x>0);
- if(!(amt>0&&cur>0&&ps.length))return out('d_res','<span class="warn">Проверь ввод.</span>');
- const coins=ps.reduce((s,p)=>s+amt/p,0),inv=amt*ps.length,avg=inv/coins,val=coins*cur,pnl=val-inv;
- out('d_res',`Покупок: ${ps.length} · Вложено: $${inv.toFixed(2)}
-Средняя цена входа: ${avg.toFixed(2)}
-Куплено монет: ${coins.toFixed(6)}
-Стоимость сейчас: $${val.toFixed(2)}
-PnL: <span class="${pnl>=0?'ok':'warn'}">${pnl>=0?'+':''}$${pnl.toFixed(2)} (${(pnl/inv*100).toFixed(2)}%)</span>
-Безубыток при цене: ${avg.toFixed(2)}`);
+function renderGrid(){
+  const d=gridCalc(),g=S.grid;
+  $('#v_cap').textContent=nf(d.cap,0);$('#v_n').textContent=d.n;$('#v_fee').textContent=nf(g.fee,3)+'%';
+  const bad=d.min<=0;
+  $('#gridKpi').innerHTML=[
+    ['Чистыми за цикл',nf(d.min,3)+'…'+nf(d.max,3)+'%',money(d.inv*d.min/100,3)+' … '+money(d.inv*d.max/100,3),bad?'r':''],
+    ['Шаг сетки',nf(d.stepPct,3)+'%',money(d.L[1]-d.L[0],2)+' на уровень','c'],
+    ['Комиссии за круг',nf(d.feeShare,1)+'%','от грязной прибыли','a'],
+    ['На одну сетку',money(d.inv,2),d.n+' сеток в диапазоне','v'],
+    ['Полный проход',money(d.sweep,2),'комиссии: '+money(d.sweepFees,2),d.sweep>0?'':'r'],
+    ['Порог безубытка','> '+nf(2*d.f*100,3)+'%','минимальный шаг','m']
+  ].map(k=>'<div class="kpi '+k[3]+'"><div class="k">'+k[0]+'</div><div class="v '+k[3]+'">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  $('#gridNote').innerHTML=bad
+    ? '<div class="note bad"><span class="ic">⛔</span><span><b>Часть сеток убыточна.</b> Шаг '+nf(d.stepPct,3)+'% меньше двойной комиссии '+nf(2*d.f*100,3)+'%. Уменьши число сеток, расширь диапазон или снизь комиссию — иначе бот работает на биржу.</span></div>'
+    : (d.min<0.05
+      ? '<div class="note warn"><span class="ic">⚠️</span><span><b>Прибыль на грани.</b> Чистый цикл всего '+nf(d.min,3)+'%. Спред и проскальзывание могут съесть остаток. Запас по шагу лучше держать хотя бы втрое больше комиссии.</span></div>'
+      : '<div class="note ok"><span class="ic">✓</span><span><b>Все уровни в плюсе после комиссий.</b> Но количество циклов зависит от волатильности и не гарантировано: в тренде вниз сетка набирает падающий актив.</span></div>');
+  const W=620,H=Math.max(240,Math.min(420,d.n*11+70)),x0=76,x1=470,y0=22,y1=H-26;
+  const map=p=>y1-(p-d.lo)/(d.hi-d.lo)*(y1-y0);
+  let s=svgOpen(W,H);
+  s+='<defs><linearGradient id="gz" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="'+C.g+'" stop-opacity=".16"/><stop offset="1" stop-color="'+C.v+'" stop-opacity=".16"/></linearGradient></defs>';
+  s+='<rect x="'+x0+'" y="'+y0+'" width="'+(x1-x0)+'" height="'+(y1-y0)+'" fill="url(#gz)" rx="6"/>';
+  const lblEvery=Math.max(1,Math.ceil(d.n/7));
+  d.rows.forEach((r,i)=>{
+    const yA=map(r.p),yB=map(r.q),col=r.pct>0?C.g:C.r;
+    s+='<rect x="'+x0+'" y="'+yB+'" width="'+(x1-x0)+'" height="'+Math.max(.6,yA-yB)+'" fill="'+col+'" opacity="'+(r.pct>0?.07:.16)+'"/>';
+    s+=ln(x0,yA,x1,yA,col,r.pct>0?.9:1.4);
+    if(d.n<=60||i%lblEvery===0){
+      s+='<circle cx="'+(x0+9)+'" cy="'+yA+'" r="3" fill="'+C.g+'"/>';
+      s+='<circle cx="'+(x1-9)+'" cy="'+yB+'" r="3" fill="'+C.c+'"/>';
+    }
+    if(i%lblEvery===0)s+=txt(x0-8,yA+3.5,nf(r.p,0),9.5,C.mut,'end');
+    const bh=Math.max(1.2,Math.min(9,(yA-yB)*.55));
+    s+='<rect x="'+(x1+14)+'" y="'+((yA+yB)/2-bh/2)+'" width="'+clamp(r.pct/Math.max(d.max,.0001)*118,1,118)+'" height="'+bh+'" rx="2" fill="'+col+'" opacity=".85"/>';
+  });
+  s+=ln(x0,map(d.hi),x1,map(d.hi),C.v,1.2);
+  s+=txt(x0-8,map(d.hi)+3.5,nf(d.hi,0),9.5,C.v,'end',700);
+  s+=txt(x1+14,16,'ПРИБЫЛЬ %',8.5,C.dim);
+  s+=txt(x0,H-8,'ПОКУПКА ●',9,C.g,'start',700)+txt(x1,H-8,'● ПРОДАЖА',9,C.c,'end',700);
+  s+='</svg>';$('#gridChart').innerHTML=s;
+  const BW=620,BH=132,step=Math.max(1,Math.ceil(d.n/60)),sample=d.rows.filter((_,i)=>i%step===0);
+  const bw=(BW-56)/sample.length,mx=Math.max(Math.abs(d.min),Math.abs(d.max),.0001),zero=70,maxh=44;
+  let b=svgOpen(BW,BH);
+  b+=ln(30,zero,BW-16,zero,C.line2,1);
+  sample.forEach((r,i)=>{
+    const h=Math.abs(r.pct)/mx*maxh,x=32+i*bw;
+    b+='<rect x="'+x+'" y="'+(r.pct>=0?zero-h:zero)+'" width="'+Math.max(1.5,bw-1.8)+'" height="'+Math.max(1.5,h)+'" rx="1.5" fill="'+(r.pct>0?C.g:C.r)+'" opacity=".9"><title>'+nf(r.pct,3)+'%</title></rect>';
+  });
+  b+=txt(30,16,'макс '+nf(d.max,3)+'%',9.5,C.g,'start',700);
+  b+=txt(BW-16,16,'мин '+nf(d.min,3)+'%',9.5,d.min>0?C.c:C.r,'end',700);
+  b+=txt(30,BH-8,'уровни сетки →',9,C.dim);
+  b+='</svg>';$('#gridBars').innerHTML=b;
+  $('#gridProfNote').textContent=g.mode==='geom'?'ГЕОМЕТРИЧЕСКАЯ · % ОДИНАКОВ':'АРИФМЕТИЧЕСКАЯ · % ПАДАЕТ ВВЕРХ';
+  $('#gridRows').textContent=d.n+' УРОВНЕЙ';
+  $('#gridTbody').innerHTML=d.rows.map(r=>'<tr><td>'+(r.i+1)+'</td><td>'+nf(r.p,2)+'</td><td>'+nf(r.q,2)+'</td><td class="a">'+money(r.fees,4)+'</td><td class="'+(r.net>0?'g':'r')+'">'+money(r.net,4)+'</td><td class="'+(r.pct>0?'g':'r')+'">'+nf(r.pct,3)+'</td></tr>').join('');
+  LAST.grid='GRID-БОТ\nКапитал: '+money(d.cap,0)+' · Диапазон: '+nf(d.lo,0)+'–'+nf(d.hi,0)+' · Сеток: '+d.n+' ('+(g.mode==='geom'?'геометрическая':'арифметическая')+')\nКомиссия: '+nf(g.fee,3)+'% за сделку · Шаг: '+nf(d.stepPct,3)+'%\nЧистыми за цикл: '+nf(d.min,3)+'…'+nf(d.max,3)+'% ('+money(d.inv*d.min/100,3)+'…'+money(d.inv*d.max/100,3)+')\nКомиссии съедают '+nf(d.feeShare,1)+'% грязной прибыли\nПолный проход сетки: '+money(d.sweep,2)+'\nПорог безубытка: шаг > '+nf(2*d.f*100,3)+'%';
+  return {title:'Grid '+d.n+' сеток · '+nf(g.fee,3)+'%',sum:nf(d.min,3)+'…'+nf(d.max,3)+'% за цикл',bad:bad};
 }
-function fund(){
- const pos=v('f_pos'),r=v('f_rate')/100,days=v('f_days');
- if(!(pos>0&&days>0))return out('f_res','<span class="warn">Проверь ввод.</span>');
- const n=Math.round(days*3),total=pos*r*n;
- out('f_res',`Выплат фандинга: ${n}
-Итого: ${total>=0?'заплатишь':'получишь'} $${Math.abs(total).toFixed(2)} (${(Math.abs(total)/pos*100).toFixed(3)}% позиции)
-Положительная ставка — платят лонги, отрицательная — шорты.`);
+
+/* ---------- LIQ ---------- */
+function renderLiq(){
+  const q=S.liq,p=Math.max(.0001,q.entry),lev=clamp(Math.round(q.lev),1,125),mmr=Math.max(0,q.mmr)/100,
+    pos=Math.max(1,q.pos),long=q.dir>0;
+  const lp=long?p*(1-1/lev+mmr):p*(1+1/lev-mmr);
+  const dist=Math.abs(lp-p)/p*100,margin=pos/lev,loss=margin*(1-mmr*lev);
+  $('#v_lev').textContent=lev+'x';$('#v_pos').textContent=nf(pos,0);$('#v_mmr').textContent=nf(q.mmr,1)+'%';
+  $('#liqKpi').innerHTML=[
+    ['Цена ликвидации',nf(lp,2),long?'LONG · ниже входа':'SHORT · выше входа','r'],
+    ['Запас хода',nf(dist,2)+'%','против тебя до принудительного закрытия',dist<5?'r':dist<12?'a':''],
+    ['Твоя маржа',money(margin,2),'позиция '+money(pos,0),'c'],
+    ['Потеря при ликвидации',money(Math.max(0,loss),2),'маржа почти полностью','r'],
+    ['Плечо',lev+'x',lev>20?'экстремальный риск':lev>10?'высокий риск':'умеренный',lev>20?'r':lev>10?'a':'v'],
+    ['Объём / маржа',nf(lev,0)+' : 1','ликвидация ≈ '+nf(100/lev,2)+'% хода','m']
+  ].map(k=>'<div class="kpi '+k[3]+'"><div class="k">'+k[0]+'</div><div class="v '+k[3]+'">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  $('#liqNote').innerHTML=dist<5
+    ?'<div class="note bad"><span class="ic">⛔</span><span><b>Запас '+nf(dist,2)+'%.</b> Такое движение рынок делает за часы. Плечо '+lev+'x на бессрочных фьючерсах — это не торговля, а лотерея с отрицательным матожиданием из-за комиссий и фандинга.</span></div>'
+    :dist<12?'<div class="note warn"><span class="ic">⚠️</span><span><b>Запас '+nf(dist,2)+'%.</b> Один волатильный день может закрыть позицию. Ставь стоп задолго до ликвидации — стоп управляем, ликвидация нет.</span></div>'
+    :'<div class="note ok"><span class="ic">✓</span><span><b>Запас '+nf(dist,2)+'%.</b> Относительно широкий коридор, но ликвидация всё равно не защита: используй стоп-лосс и не держи плечо на весь депозит.</span></div>';
+  const W=620,H=210,pad=44;
+  const a=Math.min(p,lp),b=Math.max(p,lp),span=(b-a)||p*.1;
+  const lo2=a-span*.55,hi2=b+span*.55,map=v=>pad+(v-lo2)/(hi2-lo2)*(W-pad*2);
+  let s=svgOpen(W,H);
+  s+='<defs><linearGradient id="dz" x1="0" x2="1"><stop offset="0" stop-color="'+(long?C.r:C.g)+'" stop-opacity="'+(long?.42:.10)+'"/><stop offset="1" stop-color="'+(long?C.g:C.r)+'" stop-opacity="'+(long?.10:.42)+'"/></linearGradient></defs>';
+  s+=ln(pad,120,W-pad,120,C.line2,2);
+  s+='<rect x="'+Math.min(map(p),map(lp))+'" y="96" width="'+Math.abs(map(lp)-map(p))+'" height="48" fill="url(#dz)" rx="6"/>';
+  for(let i=0;i<=6;i++){const v=lo2+(hi2-lo2)*i/6,x=map(v);s+=ln(x,114,x,126,C.line2,1)+txt(x,146,nf(v,0),9,C.dim,'middle');}
+  const ex=clamp(map(p),86,W-86),lx=clamp(map(lp),96,W-96);
+  s+=ln(map(p),74,map(p),150,C.c,2.4);
+  s+='<circle cx="'+map(p)+'" cy="74" r="5" fill="'+C.c+'"/>';
+  s+=txt(ex,64,'ВХОД '+nf(p,0),10,C.c,'middle',700);
+  s+=ln(map(lp),74,map(lp),150,C.r,2.4);
+  s+='<circle cx="'+map(lp)+'" cy="150" r="5" fill="'+C.r+'"/>';
+  s+=txt(lx,172,'ЛИКВИДАЦИЯ '+nf(lp,0),10,C.r,'middle',700);
+  const mid=(map(p)+map(lp))/2;
+  s+=txt(mid,116,nf(dist,2)+'%',15,C.txt,'middle',700);
+  s+=txt(mid,132,'запас хода',9,C.mut,'middle');
+  s+=txt(pad,26,long?'LONG · опасно вниз ←':'SHORT · опасно вверх →',10,C.r,'start',700);
+  s+=txt(W-pad,26,'безопасная сторона '+(long?'→':'←'),10,C.g,'end',700);
+  s+=txt(pad,H-10,'Расчёт приблизительный, без комиссий и фандинга',9,C.dim);
+  s+='</svg>';$('#liqChart').innerHTML=s;
+  const levs=[2,3,5,10,20,25,50,75,100,125],BW=620,BH=180,bw=(BW-60)/levs.length;
+  let bb=svgOpen(BW,BH);
+  levs.forEach((L,i)=>{
+    const dd=Math.abs((long?1-1/L+mmr:1+1/L-mmr)-1)*100;
+    const h=clamp(dd/50,0,1)*(BH-70),x=34+i*bw,col=dd<5?C.r:dd<12?C.a:C.g,top=BH-34-h;
+    bb+='<rect x="'+x+'" y="'+top+'" width="'+(bw-8)+'" height="'+Math.max(2,h)+'" rx="3" fill="'+col+'" opacity="'+(L===lev?1:.5)+'"/>';
+    bb+=txt(x+(bw-8)/2,top-6,nf(dd,1)+'%',8.5,col,'middle',700);
+    bb+=txt(x+(bw-8)/2,BH-16,L+'x',9.5,L===lev?C.txt:C.dim,'middle',L===lev?700:400);
+  });
+  bb+=txt(34,18,'ЗАПАС ХОДА ДО ЛИКВИДАЦИИ, %',9,C.dim,'start',700);
+  bb+=txt(BW-26,18,'текущее плечо выделено',9,C.c,'end');
+  bb+='</svg>';$('#liqBars').innerHTML=bb;
+  LAST.liq='ЛИКВИДАЦИЯ\n'+(long?'LONG':'SHORT')+' · вход '+nf(p,2)+' · плечо '+lev+'x · позиция '+money(pos,0)+'\nЦена ликвидации ≈ '+nf(lp,2)+'\nЗапас хода: '+nf(dist,2)+'%\nМаржа: '+money(margin,2)+' · потеря при ликвидации ≈ '+money(Math.max(0,loss),2)+'\nПоддерживающая маржа: '+nf(q.mmr,2)+'%';
+  return {title:(long?'Long':'Short')+' '+lev+'x @ '+nf(p,0),sum:'ликв. '+nf(lp,0)+' · запас '+nf(dist,2)+'%',bad:dist<5};
 }
+
+/* ---------- DCA ---------- */
+function drawRows(){
+  $('#dcaRows').innerHTML=S.dca.rows.map((r,i)=>
+    '<div class="row"><span class="idx">'+(i+1)+'</span>'+
+    '<input type="number" min="0.0001" step="100" value="'+r.p+'" data-row="'+i+'" data-k="p" aria-label="цена покупки '+(i+1)+'">'+
+    '<input type="number" min="0.01" step="10" value="'+r.a+'" data-row="'+i+'" data-k="a" aria-label="сумма покупки '+(i+1)+'">'+
+    '<button class="del" data-del="'+i+'" aria-label="удалить">×</button></div>').join('');
+  $$('#dcaRows input').forEach(el=>{
+    el.addEventListener('input',()=>{
+      const v=parseFloat(el.value);if(!isFinite(v)||v<=0)return;
+      S.dca.rows[+el.dataset.row][el.dataset.k]=v;renderDca();
+    });
+    el.addEventListener('blur',()=>{
+      const i=+el.dataset.row,k=el.dataset.k;let v=parseFloat(el.value);
+      if(!isFinite(v)||v<=0)v=DEF.dca.rows[0][k];
+      S.dca.rows[i][k]=v;el.value=v;renderDca();
+    });
+  });
+  $$('#dcaRows .del').forEach(b=>b.addEventListener('click',()=>{
+    if(S.dca.rows.length<=1){toast('Нужна хотя бы одна покупка');return;}
+    const i=+b.dataset.del,copy=S.dca.rows.slice();
+    S.dca.rows.splice(i,1);drawRows();renderDca();
+    toast('Покупка #'+(i+1)+' удалена',()=>{S.dca.rows=copy;drawRows();renderDca();});
+  }));
+}
+$('#addRow').addEventListener('click',()=>{
+  if(S.dca.rows.length>=24){toast('Максимум 24 покупки');return;}
+  const last=S.dca.rows[S.dca.rows.length-1];
+  S.dca.rows.push({p:Math.round(last.p*.94),a:last.a});drawRows();renderDca();
+  const box=$('#dcaRows');box.scrollTop=box.scrollHeight;toast('Покупка добавлена');
+});
+function renderDca(){
+  const rows=S.dca.rows.filter(r=>r.p>0&&r.a>0),cur=Math.max(.0001,S.dca.cur);
+  $('#v_cur').textContent=nf(cur,0);
+  if(!rows.length){$('#dcaKpi').innerHTML='<div class="empty">Добавь хотя бы одну покупку</div>';return null;}
+  const coins=rows.reduce((s,r)=>s+r.a/r.p,0),inv=rows.reduce((s,r)=>s+r.a,0),
+    avg=inv/coins,val=coins*cur,pnl=val-inv,pct=pnl/inv*100;
+  $('#dcaKpi').innerHTML=[
+    ['Средняя цена',nf(avg,2),'безубыток здесь','a'],
+    ['Вложено',money(inv,2),rows.length+' покупок','v'],
+    ['Куплено монет',nf(coins,6),'по средней '+nf(avg,2),'c'],
+    ['Стоимость сейчас',money(val,2),'цена '+nf(cur,0),''],
+    ['PnL',(pnl>=0?'+':'')+money(pnl,2),(pnl>=0?'+':'')+nf(pct,2)+'%',pnl>=0?'':'r'],
+    ['До безубытка',(cur>=avg?'в плюсе':nf((avg/cur-1)*100,2)+'%'),'рост цены от текущей',cur>=avg?'':'m']
+  ].map(k=>'<div class="kpi '+k[3]+'"><div class="k">'+k[0]+'</div><div class="v '+k[3]+'">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  $('#dcaNote').innerHTML=pnl>=0
+    ?'<div class="note ok"><span class="ic">✓</span><span><b>Позиция в плюсе на '+nf(pct,2)+'%.</b> Усреднение сработало: средняя '+nf(avg,2)+' ниже текущей цены. Помни — это результат конкретного набора покупок, а не свойство стратегии.</span></div>'
+    :'<div class="note warn"><span class="ic">⚠️</span><span><b>Позиция в минусе на '+nf(Math.abs(pct),2)+'%.</b> До безубытка цене нужно пройти '+nf((avg/cur-1)*100,2)+'% вверх. Усреднение снижает среднюю, но увеличивает вложенную сумму и риск.</span></div>';
+  const W=620,H=280,x0=52,x1=W-58,y0=26,y1=H-46;
+  const all=rows.map(r=>r.p).concat([avg,cur]);
+  const lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),sp=(hi-lo)||hi*.1;
+  const a=lo-sp*.22,b=hi+sp*.22,map=v=>y1-(v-a)/(b-a)*(y1-y0);
+  const X=i=>rows.length===1?(x0+x1)/2:x0+i*(x1-x0)/(rows.length-1);
+  let s=svgOpen(W,H);
+  s+='<defs><linearGradient id="da" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+C.v+'" stop-opacity=".34"/><stop offset="1" stop-color="'+C.v+'" stop-opacity="0"/></linearGradient></defs>';
+  for(let i=0;i<=4;i++){const v=a+(b-a)*i/4,y=map(v);s+=ln(x0,y,x1,y,C.line,1,'3 5')+txt(x0-8,y+3.5,nf(v,0),9,C.dim,'end');}
+  let path='';
+  rows.forEach((r,i)=>{const x=X(i),y=map(r.p);path+=(i?' L':'M')+x+' '+y;});
+  const area=path+' L'+X(rows.length-1)+' '+y1+' L'+X(0)+' '+y1+' Z';
+  s+='<path d="'+area+'" fill="url(#da)"/>';
+  s+='<path d="'+path+'" fill="none" stroke="'+C.v+'" stroke-width="2.4" stroke-linejoin="round"/>';
+  s+=ln(x0,map(avg),x1,map(avg),C.a,1.8,'7 5');
+  s+=txt(x1-6,map(avg)-6,'ср. '+nf(avg,0),9.5,C.a,'end',700);
+  s+=ln(x0,map(cur),x1,map(cur),C.c,1.8,'2 4');
+  s+=txt(x1-6,map(cur)-6,'тек. '+nf(cur,0),9.5,C.c,'end',700);
+  const maxA=Math.max.apply(null,rows.map(r=>r.a));
+  rows.forEach((r,i)=>{
+    const x=X(i),y=map(r.p),rad=4+r.a/maxA*7;
+    s+='<circle cx="'+x+'" cy="'+y+'" r="'+rad+'" fill="'+C.v+'" opacity=".28"/>';
+    s+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+C.v+'" stroke="'+C.ink+'" stroke-width="1.6"><title>'+nf(r.p,0)+' · '+money(r.a,0)+'</title></circle>';
+    s+=txt(x,y1+18,'#'+(i+1),9,C.dim,'middle');
+    s+=txt(x,y1+31,money(r.a,0),8.5,C.mut,'middle');
+  });
+  s+=txt(x0,18,'ЦЕНА ПОКУПОК · РАЗМЕР ТОЧКИ = СУММА',9,C.dim,'start',700);
+  s+='</svg>';$('#dcaChart').innerHTML=s;
+  $('#dcaTbody').innerHTML=rows.map((r,i)=>{
+    const c=r.a/r.p,v=c*cur,p2=v-r.a;
+    return '<tr><td>'+(i+1)+'</td><td>'+nf(r.p,2)+'</td><td>'+money(r.a,2)+'</td><td>'+nf(c,6)+'</td><td>'+nf(r.a/inv*100,1)+'%</td><td class="'+(p2>=0?'g':'r')+'">'+(p2>=0?'+':'')+money(p2,2)+'</td></tr>';
+  }).join('');
+  LAST.dca='DCA-УСРЕДНЕНИЕ\nПокупок: '+rows.length+' · вложено '+money(inv,2)+'\nСредняя цена: '+nf(avg,2)+' · монет '+nf(coins,6)+'\nТекущая цена: '+nf(cur,2)+' · стоимость '+money(val,2)+'\nPnL: '+(pnl>=0?'+':'')+money(pnl,2)+' ('+(pnl>=0?'+':'')+nf(pct,2)+'%)\nБезубыток при цене: '+nf(avg,2);
+  return {title:'DCA '+rows.length+' покупок · ср. '+nf(avg,0),sum:(pnl>=0?'+':'')+money(pnl,2)+' ('+nf(pct,2)+'%)',bad:pnl<0};
+}
+
+/* ---------- FUND ---------- */
+function renderFund(){
+  const q=S.fund,pos=Math.max(1,q.pos),rate=q.rate/100,days=clamp(Math.round(q.days),1,365),
+    per=clamp(Math.round(q.per),1,24),dir=q.dir>0?1:-1;
+  const n=days*per,perPay=pos*rate*dir,total=perPay*n,daily=perPay*per,
+    pctPos=Math.abs(total)/pos*100,apr=daily*365/pos*100,pay=total>0;
+  $('#v_fpos').textContent=nf(pos,0);$('#v_rate').textContent=nf(q.rate,3)+'%';$('#v_days').textContent=days;
+  $('#fundKpi').innerHTML=[
+    [pay?'Заплатишь':'Получишь',money(Math.abs(total),2),days+' дней · '+n+' выплат',pay?'r':''],
+    ['От позиции',nf(pctPos,3)+'%',(pay?'расход':'доход')+' за срок',pay?'a':''],
+    ['В сутки',money(Math.abs(daily),2),per+' выплат × '+money(Math.abs(perPay),3),'c'],
+    ['Годовых',nf(Math.abs(apr),2)+'%',pay?'стоимость удержания':'доходность удержания',pay?'a':''],
+    ['Ставка',nf(q.rate,3)+'%',q.rate>0?'платят лонги':q.rate<0?'платят шорты':'нулевая','v'],
+    ['Позиция',(dir>0?'LONG ':'SHORT ')+money(pos,0),'бессрочный фьючерс','m']
+  ].map(k=>'<div class="kpi '+k[3]+'"><div class="k">'+k[0]+'</div><div class="v '+k[3]+'">'+k[1]+'</div><div class="s">'+k[2]+'</div></div>').join('');
+  $('#fundNote').innerHTML=Math.abs(apr)>50
+    ?'<div class="note bad"><span class="ic">⛔</span><span><b>'+nf(Math.abs(apr),1)+'% годовых от размера позиции.</b> На плече это умножается: при 10x стоимость удержания превысит твою маржу за год. Долгие позиции на бессрочных фьючерсах редко бесплатны.</span></div>'
+    :Math.abs(q.rate)>=0.05
+      ?'<div class="note warn"><span class="ic">⚠️</span><span><b>Ставка '+nf(q.rate,3)+'% за период — повышенная.</b> Такое бывает на перегретом рынке. За '+days+' дней набежит '+money(Math.abs(total),2)+' — это '+nf(pctPos,2)+'% позиции.</span></div>'
+      :'<div class="note ok"><span class="ic">✓</span><span><b>Ставка в обычном диапазоне.</b> За '+days+' дней фандинг составит '+money(Math.abs(total),2)+' ('+nf(pctPos,3)+'% позиции). Всё равно закладывай его в расчёт удержания.</span></div>';
+  const W=620,H=250,x0=54,x1=W-24,y0=26,y1=H-42;
+  const pts=[];for(let i=0;i<=days;i++)pts.push({d:i,v:perPay*per*i});
+  const mx=Math.max.apply(null,pts.map(p=>Math.abs(p.v)))||1;
+  const map=v=>(y0+y1)/2-v/mx*((y1-y0)/2-8),X=i=>x0+i*(x1-x0)/days;
+  let s=svgOpen(W,H);
+  const col=pay?C.r:C.g;
+  s+='<defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+col+'" stop-opacity=".42"/><stop offset="1" stop-color="'+col+'" stop-opacity=".02"/></linearGradient></defs>';
+  const zero=map(0);
+  s+=ln(x0,zero,x1,zero,C.line2,1.4);
+  let pth='';
+  pts.forEach((p,i)=>{pth+=(i?' L':'M')+X(i)+' '+map(p.v);});
+  const ar=pth+' L'+X(days)+' '+zero+' L'+x0+' '+zero+' Z';
+  s+='<path d="'+ar+'" fill="url(#fa)"/><path d="'+pth+'" fill="none" stroke="'+col+'" stroke-width="2.4"/>';
+  const bars=Math.min(days,30);
+  for(let i=1;i<=bars;i++){
+    const d=Math.round(i*days/bars),v=perPay*per*d,x=X(d),y=map(v);
+    s+='<rect x="'+(x-1.6)+'" y="'+Math.min(y,zero)+'" width="3.2" height="'+Math.max(1,Math.abs(y-zero))+'" fill="'+col+'" opacity=".3" rx="1.5"/>';
+  }
+  for(let i=0;i<=4;i++){const v=-mx+2*mx*i/4,y=map(v);s+=txt(x0-8,y+3.5,nf(v,1),9,C.dim,'end');}
+  [0,Math.round(days/2),days].forEach(d=>{s+=txt(X(d),y1+20,d+'д',9,C.dim,'middle');});
+  s+='<circle cx="'+X(days)+'" cy="'+map(total)+'" r="5" fill="'+col+'" stroke="'+C.ink+'" stroke-width="2"/>';
+  s+=txt(X(days)-8,map(total)+(pay?-12:18),money(Math.abs(total),2),11,col,'end',700);
+  s+=txt(x0,18,pay?'НАКОПЛЕННЫЙ РАСХОД, $':'НАКОПЛЕННЫЙ ДОХОД, $',9,C.dim,'start',700);
+  s+=txt(x1,18,'≈ '+nf(Math.abs(apr),1)+'% годовых',9.5,C.a,'end',700);
+  s+='</svg>';$('#fundChart').innerHTML=s;
+  LAST.fund='ФАНДИНГ\n'+(dir>0?'LONG':'SHORT')+' '+money(pos,0)+' · ставка '+nf(q.rate,3)+'% × '+per+'/сутки · '+days+' дней\nВыплат: '+n+' · всего '+(pay?'заплатишь ':'получишь ')+money(Math.abs(total),2)+'\nОт позиции: '+nf(pctPos,3)+'% · в сутки '+money(Math.abs(daily),2)+'\nВ годовых: '+nf(Math.abs(apr),2)+'%';
+  return {title:(dir>0?'Long':'Short')+' фандинг '+days+'д',sum:(pay?'−':'+')+money(Math.abs(total),2)+' · '+nf(Math.abs(apr),1)+'% год.',bad:pay&&Math.abs(apr)>50};
+}
+
+function render(k){
+  if(k==='grid')renderGrid();else if(k==='liq')renderLiq();
+  else if(k==='dca')renderDca();else if(k==='fund')renderFund();
+}
+function renderAll(){renderGrid();renderLiq();renderDca();renderFund();}
+
+/* ---------- действия ---------- */
+$$('[data-reset]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.reset;S[k]=JSON.parse(JSON.stringify(DEF[k]));
+  syncAll();if(k==='dca')drawRows();if(k==='grid')$('#feepreset').value='0.1';
+  render(k);toast('Параметры сброшены');
+}));
+$$('[data-rand]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.rand,R=(a,c)=>a+Math.random()*(c-a);
+  if(k==='grid'){const base=Math.round(R(20000,140000)/100)*100,sp2=R(.06,.3);
+    S.grid.lo=Math.round(base*(1-sp2/2));S.grid.hi=Math.round(base*(1+sp2/2));
+    S.grid.n=Math.round(R(6,80));S.grid.cap=Math.round(R(200,8000)/50)*50;
+    S.grid.fee=[0.1,0.075,0.02,0.05][Math.floor(Math.random()*4)];
+    S.grid.mode=Math.random()>.5?'geom':'arith';$('#feepreset').value=String(S.grid.fee);}
+  if(k==='liq'){S.liq.entry=Math.round(R(20000,140000)/100)*100;S.liq.lev=[2,3,5,10,20,25,50][Math.floor(Math.random()*7)];
+    S.liq.dir=Math.random()>.5?1:-1;S.liq.pos=Math.round(R(500,30000)/100)*100;S.liq.mmr=+(R(.3,1.5).toFixed(1));}
+  if(k==='dca'){const st=Math.round(R(60000,140000)/100)*100,cnt=Math.round(R(3,7));
+    S.dca.rows=[];let p=st;for(let i=0;i<cnt;i++){S.dca.rows.push({p:Math.round(p),a:Math.round(R(80,400)/10)*10});p*=R(.88,.98);}
+    S.dca.cur=Math.round(st*R(.7,1.15));drawRows();}
+  if(k==='fund'){S.fund.pos=Math.round(R(500,40000)/100)*100;S.fund.rate=+(R(-.08,.12).toFixed(3));
+    S.fund.days=Math.round(R(3,180));S.fund.dir=Math.random()>.5?1:-1;S.fund.per=[1,3,6][Math.floor(Math.random()*3)];}
+  syncAll();render(k);toast('Случайный сценарий');
+}));
+$$('[data-copy]').forEach(b=>b.addEventListener('click',()=>{
+  const t=LAST[b.dataset.copy]||'';
+  const done=()=>toast('Результат скопирован');
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,()=>fallback(t,done));}
+  else fallback(t,done);
+}));
+function fallback(t,cb){
+  const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand('copy');cb();}catch(e){toast('Скопируй вручную из журнала');}
+  document.body.removeChild(ta);
+}
+$$('[data-svg]').forEach(b=>b.addEventListener('click',()=>{
+  const host=document.getElementById(b.dataset.svg),svg=host&&host.querySelector('svg');
+  if(!svg){toast('График недоступен');return;}
+  const src='<?xml version="1.0" encoding="UTF-8"?>\n'+new XMLSerializer().serializeToString(svg);
+  dl(new Blob([src],{type:'image/svg+xml;charset=utf-8'}),b.dataset.name+'.svg');toast('SVG скачан');
+}));
+function dl(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download=name;document.body.appendChild(a);a.click();
+  document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1500);
+}
+
+/* ---------- журнал ---------- */
+const KEY='cc_journal_v2';
+let J=[],filter='all',query='';
+try{J=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(J))J=[];}catch(e){J=[];}
+if(!J.length){
+  J=[{id:'s1',type:'grid',ts:Date.now()-864e5,title:'Grid 24 сетки · 0.100%',sum:'0.716…0.910% за цикл',bad:false},
+     {id:'s2',type:'liq',ts:Date.now()-432e5,title:'Long 10x @ 100 000',sum:'ликв. 90 500 · запас 9.50%',bad:false},
+     {id:'s3',type:'dca',ts:Date.now()-72e5,title:'DCA 4 покупки · ср. 89 743',sum:'+$33.35 (4.45%)',bad:false}];
+  persist();
+}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(J.slice(0,120)));}catch(e){}}
+const META={grid:['GRID','#00e6a0'],liq:['ЛИКВ.','#ff4d6d'],dca:['DCA','#a78bfa'],fund:['ФАНДИНГ','#ffb020']};
+$$('[data-save]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.save;
+  const r=k==='grid'?renderGrid():k==='liq'?renderLiq():k==='dca'?renderDca():renderFund();
+  if(!r){toast('Сначала добавь хотя бы одну покупку');return;}
+  J.unshift({id:'j'+Date.now()+Math.random().toString(36).slice(2,6),type:k,ts:Date.now(),title:r.title,sum:r.sum,bad:r.bad});
+  persist();drawJ();toast('Сохранено в журнал');
+  document.getElementById('journal').scrollIntoView({behavior:'smooth',block:'start'});
+}));
+function drawJ(){
+  const list=J.filter(x=>(filter==='all'||x.type===filter)&&
+    (!query||(x.title+' '+x.sum).toLowerCase().indexOf(query)>-1));
+  if(!list.length){
+    $('#jlist').innerHTML='<div class="empty"><b>Пока пусто</b>Нажми «Сохранить в журнал» в любом калькуляторе — расчёт появится здесь.</div>';return;
+  }
+  $('#jlist').innerHTML=list.map(x=>{
+    const m=META[x.type]||['РАСЧЁТ','#22d3ee'];
+    const d=new Date(x.ts),t=d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+    return '<div class="jitem"><span class="jbadge" style="background:'+m[1]+'22;color:'+m[1]+';border:1px solid '+m[1]+'55">'+m[0]+'</span>'+
+      '<span class="jbody"><span class="jt">'+esc(x.title)+'</span><span class="js '+(x.bad?'r':'')+'">'+esc(x.sum)+'</span></span>'+
+      '<span class="jtime">'+t+'</span><button class="mini" data-jdel="'+x.id+'">×</button></div>';
+  }).join('');
+  $$('[data-jdel]').forEach(b=>b.addEventListener('click',()=>{
+    const i=J.findIndex(x=>x.id===b.dataset.jdel);if(i<0)return;
+    const copy=J.slice();J.splice(i,1);persist();drawJ();
+    toast('Запись удалена',()=>{J=copy;persist();drawJ();});
+  }));
+}
+$$('#jchips .chip').forEach(c=>c.addEventListener('click',()=>{
+  filter=c.dataset.filter;$$('#jchips .chip').forEach(x=>x.classList.toggle('on',x===c));drawJ();
+}));
+$('#jsearch').addEventListener('input',e=>{query=e.target.value.toLowerCase().trim();drawJ();});
+$('#jexport').addEventListener('click',()=>{
+  if(!J.length){toast('Журнал пуст');return;}
+  dl(new Blob([JSON.stringify(J,null,2)],{type:'application/json'}),'kripto-zhurnal.json');toast('JSON скачан');
+});
+$('#jclear').addEventListener('click',()=>{
+  if(!J.length){toast('Журнал уже пуст');return;}
+  const copy=J.slice();J=[];persist();drawJ();
+  toast('Журнал очищен',()=>{J=copy;persist();drawJ();});
+});
+
+/* ---------- тост ---------- */
+let tTimer=null;
+function toast(msg,undo){
+  const t=$('#toast'),u=$('#toastUndo');
+  $('#toastMsg').textContent=msg;
+  if(undo){u.hidden=false;u.onclick=()=>{undo();hide();toast('Возвращено');};}else{u.hidden=true;u.onclick=null;}
+  t.classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(hide,undo?6000:2600);
+}
+function hide(){$('#toast').classList.remove('show');}
+
+/* ---------- тикер ---------- */
+const SEED=[['BTC/USDT',101420,1.24],['ETH/USDT',3486,-0.62],['SOL/USDT',188.4,2.81],
+  ['BNB/USDT',642.1,0.44],['XRP/USDT',0.6218,-1.15],['TON/USDT',5.42,3.06],
+  ['DOGE/USDT',0.1684,-2.31],['ADA/USDT',0.4512,0.87],['AVAX/USDT',28.64,1.93],['LINK/USDT',16.28,-0.35]];
+$('#tick').innerHTML=(SEED.concat(SEED)).map(r=>
+  '<span class="tk"><b>'+r[0]+'</b><span>'+nf(r[1],r[1]<1?4:2)+'</span><span class="'+(r[2]>=0?'up':'dn')+'">'+(r[2]>=0?'▲':'▼')+nf(Math.abs(r[2]),2)+'%</span></span>').join('');
+
+/* ---------- навигация / reveal ---------- */
+const nav=$('#nav'),links=$$('#navlinks a'),secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+function onScroll(){
+  nav.classList.toggle('stuck',window.scrollY>12);
+  let cur=null;const line=window.scrollY+94+40;
+  secs.forEach((s,i)=>{if(s.getBoundingClientRect().top+window.scrollY<=line)cur=i;});
+  links.forEach((a,i)=>a.classList.toggle('active',i===cur));
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.06,rootMargin:'0px 0px -40px'});
+  $$('.reveal').forEach(el=>io.observe(el));
+}else{$$('.reveal').forEach(el=>el.classList.add('in'));}
+$('#yr').textContent=new Date().getFullYear();
+
+/* ---------- старт ---------- */
+drawRows();syncAll();renderAll();drawJ();onScroll();
+window.addEventListener('resize',onScroll,{passive:true});
+})();
 </script>
 </body>
-  </html>
+     </html>
